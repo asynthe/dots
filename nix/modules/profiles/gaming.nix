@@ -5,6 +5,7 @@
     imports = with config.flake.modules.nixos; [
       steam
       wine
+      ntsync
       lutris
       osu-lazer
       stepmania

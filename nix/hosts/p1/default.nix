@@ -16,6 +16,7 @@
 
       impermanence
       laptop
+      power-profile-ac
       zram
       audio
       bluetooth
