@@ -48,6 +48,12 @@
           default = false;
           description = "Poll until `bind` resolves before binding, for names that appear late (tailscale)";
         };
+
+        desktop = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Install the Electron desktop app, sharing the CLI's HERMES_HOME";
+        };
       };
 
       config =
@@ -95,7 +101,14 @@
               RestartSec = 10;
             };
           };
-          environment.systemPackages = lib.mkIf config.sys.hermes.signal [ pkgs.signal-cli ];
+          # A launcher reads no shell profile, so the desktop app gets the CLI's HERMES_HOME (.zshenv) baked in.
+          environment.systemPackages =
+            lib.optional config.sys.hermes.signal pkgs.signal-cli
+            ++ lib.optional config.sys.hermes.desktop (
+              inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
+                extraEnv.HERMES_HOME = "${config.users.users.${config.sys.user}.home}/.local/share/hermes";
+              }
+            );
 
           sys.adminGroups = [ "hermes" ];
 
