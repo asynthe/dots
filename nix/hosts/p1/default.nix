@@ -22,6 +22,7 @@
       bluetooth
       colord
       controller
+      steamos
       android
       hhkb
       copilot-key
