@@ -10,6 +10,7 @@
       postgres-local
       dbt
       infra
+      cursor
       vscodium
       web-dev
       work

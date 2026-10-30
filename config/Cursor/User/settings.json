@@ -1,0 +1,61 @@
+{
+    "extensions.experimental.affinity": {
+        "asvetliakov.vscode-neovim": 1
+    },
+    "extensions.autoCheckUpdates": false,
+    "extensions.autoUpdate": false,
+    "update.mode": "none",
+
+    "editor.fontFamily": "JetBrainsMono Nerd Font, monospace",
+    "editor.fontSize": 19,
+    "editor.fontLigatures": true,
+    "editor.inlayHints.enabled": "off",
+    "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
+    "workbench.colorTheme": "One Dark Pro Night Flat",
+    "workbench.colorCustomizations": {
+        "editor.background": "#000000",
+        "sideBar.background": "#080808",
+        "sideBarSectionHeader.background": "#080808",
+        "activityBar.background": "#080808",
+        "statusBar.background": "#000000",
+        "statusBarItem.remoteBackground": "#000000",
+        "panel.background": "#000000",
+        "terminal.background": "#000000",
+        "tab.inactiveBackground": "#000000",
+        "tab.activeBackground": "#111111",
+        "editorGroupHeader.tabsBackground": "#000000",
+        "titleBar.activeBackground": "#000000",
+        "titleBar.inactiveBackground": "#000000",
+        "sideBar.border": "#000000",
+        "panel.border": "#000000",
+        "activityBar.border": "#000000",
+        "editorGroup.border": "#000000"
+    },
+    "explorer.confirmDelete": false,
+    "claudeCode.preferredLocation": "panel",
+
+    "python.languageServer": "None",
+    "basedpyright.analysis.typeCheckingMode": "standard",
+    "ruff.nativeServer": "on",
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports.ruff": "explicit",
+            "source.fixAll.ruff": "explicit"
+        }
+    },
+
+    "nix.enableLanguageServer": true,
+    "nix.serverPath": "nixd",
+    "nix.serverSettings": {
+        "nixd": {
+            "formatting": { "command": ["nixfmt"] }
+        }
+    },
+    "[nix]": {
+        "editor.formatOnSave": true
+    },
+
+    "direnv.restart.automatic": true
+}
