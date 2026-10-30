@@ -44,7 +44,7 @@ if [ -f "$FF/profiles.ini" ]; then
     ff_up=0
     pgrep -f '/firefox/firefox' >/dev/null 2>&1 && ff_up=1
 
-    for name in default study work infra; do
+    for name in default study work infra other; do
         prof=$(ff_path "$name")
         if [ -z "$prof" ]; then
             if [ $ff_up -eq 1 ]; then

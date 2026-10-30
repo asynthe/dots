@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-PROFILES=(default study work infra)
+PROFILES=(default study work infra other)
 FF="$HOME/.config/mozilla/firefox"
 FIREFOX=$(command -v firefox || command -v firefox-bin) || {
     notify-send -u critical firefox "firefox not installed"
