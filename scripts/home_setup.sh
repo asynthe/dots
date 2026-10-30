@@ -108,9 +108,6 @@ if [ -d "$CONF/VSCodium/User" ] || [ $APPLY -eq 0 ]; then
     done
 fi
 
-run mkdir -p "$CONF/Cursor/User"
-link "$DOTS/config/Cursor/User/settings.json" "$CONF/Cursor/User/settings.json"
-
 run mkdir -p "$HOME/.pi/agent"
 link "$DOTS/config/pi/models.json" "$HOME/.pi/agent/models.json"
 
