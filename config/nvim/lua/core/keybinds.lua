@@ -7,8 +7,6 @@ map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
 map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
 map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
 
-map("n", "[b", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
-map("n", "]b", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "[q", "<cmd>cprevious<CR>", { desc = "Previous quickfix" })
 map("n", "]q", "<cmd>cnext<CR>", { desc = "Next quickfix" })
 
@@ -60,3 +58,7 @@ map("n", "<leader>ud", function()
     vim.diagnostic.enable(on)
     vim.notify("diagnostics = " .. tostring(on))
 end, { desc = "Diagnostics" })
+
+map("n", "<leader>hk", function()
+    vim.system({ "zathura", vim.fs.normalize("~/git/notes/nvim/keybindings.pdf") }, { detach = true })
+end, { desc = "Keybindings cheat sheet" })

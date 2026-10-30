@@ -6,6 +6,8 @@ return {
             preset = "helix",
             win = { border = "rounded" },
             spec = {
+                { "<leader>a", group = "ai" },
+                { "<leader>b", group = "buffers" },
                 { "<leader>f", group = "find" },
                 { "<leader>g", group = "git" },
                 { "<leader>h", group = "home" },

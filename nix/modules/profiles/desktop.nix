@@ -13,7 +13,7 @@
       fonts
       theme
       xdg
-      ime
+      # ime
     ];
   };
 }

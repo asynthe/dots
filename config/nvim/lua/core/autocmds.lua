@@ -65,35 +65,21 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     end,
 })
 
-local pwsh_ns = vim.api.nvim_create_namespace("pwsh_code_bg")
-local pwsh_langs = { powershell = true, ps1 = true, pwsh = true }
+require("core.codeblocks").setup(augroup)
 
-local function apply_pwsh_bg(bufnr)
-    vim.api.nvim_buf_clear_namespace(bufnr, pwsh_ns, 0, -1)
-    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-    local in_block = false
-    for i, line in ipairs(lines) do
-        local lang = line:match("^```%s*(%S+)")
-        if not in_block and lang and pwsh_langs[lang:lower()] then
-            in_block = true
-        elseif in_block and line:match("^```%s*$") then
-            in_block = false
-        elseif in_block then
-            vim.api.nvim_buf_set_extmark(bufnr, pwsh_ns, i - 1, 0, {
-                end_row = i,
-                hl_group = "RenderMarkdownCodePwsh",
-                hl_eol = true,
-                priority = 200,
-            })
-        end
-    end
-end
-
-vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave", "TextChanged" }, {
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave", "TermClose" }, {
     group = augroup,
-    pattern = "*.md",
+    callback = function()
+        if vim.fn.getcmdwintype() == "" and vim.bo.buftype == "" then
+            vim.cmd.checktime()
+        end
+    end,
+})
+
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+    group = augroup,
     callback = function(ev)
-        apply_pwsh_bg(ev.buf)
+        vim.notify("Reloaded " .. vim.fn.fnamemodify(ev.file, ":~:."), vim.log.levels.INFO)
     end,
 })
 

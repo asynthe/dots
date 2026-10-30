@@ -11,14 +11,14 @@ background-color=#24283b
 border-color=#bb9af7
 text-color=#a9b1d6
 
-default-timeout=5000
+default-timeout=3500
+ignore-timeout=1
 on-button-middle=exec makoctl menu -n "$id" wofi --dmenu -p 'Select action: '
 
-[urgency=high]
+[urgency=critical]
 border-color=#f7768e
-ignore-timeout=1
+default-timeout=0
 
 [app-name="blueman"]
 width=500
-ignore-timeout=1
-default-timeout=0
+default-timeout=30000

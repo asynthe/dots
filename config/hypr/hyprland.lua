@@ -6,7 +6,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("monerod --data-dir /home/meow/archive/monero --detach")
     hl.exec_cmd("[workspace 10 silent] vesktop")
     hl.exec_cmd("[workspace 1 silent] steam -silent")
-    hl.exec_cmd("[workspace special:copilot silent] ghostty --class=com.mitchellh.ghostty.copilot -e hermes")
+    hl.exec_cmd("[workspace special:copilot silent] hermes-desktop")
 
     hl.exec_cmd("systemctl --user enable --now hypridle.service")
     hl.exec_cmd("uwsm app -- awww-daemon")
@@ -39,6 +39,7 @@ hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 -- Store hash changes every update, so match the hyprland path loosely.
 hl.permission("(/nix/store/[a-z0-9]+-hyprland-[^/]+/bin|/usr/bin|/usr/local/bin)/(hyprctl|hyprpm)", "plugin", "allow")
 hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
+hl.permission("(/nix/store/[a-z0-9]+-(grim|hyprpicker)-[^/]+/bin|/usr/bin|/usr/local/bin)/(grim|hyprpicker)", "screencopy", "allow")
 
 -- NixOS installs into the system profile, Gentoo into /usr/local/lib.
 local hyprglass
@@ -105,6 +106,8 @@ if hl.plugin.hyprglass then
     })
 
     hg.layer("quickshell:desktop", { exclude = true })
+    hg.layer("selection", { exclude = true })
+    hg.layer("hyprpicker", { exclude = true })
 
     hg.config({
         default_theme = "dark",
@@ -115,7 +118,7 @@ if hl.plugin.hyprglass then
         layers = { enabled = true },
     })
 
-    hl.window_rule({ match = { class = "^(mpv|imv|steam_app_[0-9]+)$" }, tag = "+hyprglass_disabled" })
+    hl.window_rule({ match = { class = "(?i)^(mpv|imv|steam_app_[0-9]+|.*\\.exe)$" }, tag = "+hyprglass_disabled" })
 
     hl.window_rule({ match = { xwayland = true }, tag = "+hyprglass_disabled" })
 
@@ -366,7 +369,11 @@ hl.window_rule({
 -- By class: Hermes rewrites its window title to the session name.
 hl.window_rule({ match = { class = "^com.mitchellh.ghostty\\.hermes$" }, move = "90 50" })
 
-hl.window_rule({ match = { class = "^com.mitchellh.ghostty\\.copilot$" }, fullscreen = true })
+hl.on("window.open", function(w)
+    if w ~= nil and w.class == "hermes" then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "toggle", window = "address:" .. w.address }))
+    end
+end)
 
 hl.window_rule({
     match = {
@@ -473,7 +480,6 @@ local iconsToggle = "qs -c desktop ipc call desktop toggle"
 local screenshotsDir = (os.getenv("HOME") or "~") .. "/downloads/screenshots"
 local session = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/session.sh"
 local browser = (os.getenv("HOME") or "~") .. "/git/dots/scripts/firefox/browser.sh"
-local fcitxToggle = (os.getenv("HOME") or "~") .. "/git/dots/scripts/fcitx/toggle.sh"
 local spawnTerminal = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/spawn-terminal.sh"
 local fullWidth = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/full-width.sh"
 
@@ -487,7 +493,6 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(barRecover))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(iconsToggle))
 hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(session .. " -c"))
-hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(fcitxToggle))
 local closeWindowBind = hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
 hl.bind(
     mainMod .. " + SHIFT + O",
@@ -503,7 +508,7 @@ hl.bind(
     { ignore_mods = true }
 )
 hl.bind("SUPER + Grave", hl.dsp.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/key-copilot-hermes.sh"))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region -o " .. screenshotsDir))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m output -o " .. screenshotsDir))

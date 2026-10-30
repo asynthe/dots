@@ -11,6 +11,15 @@ return {
                 icons = { "# ", "## ", "### ", "#### ", "##### ", "###### " },
                 backgrounds = { "", "", "", "", "", "" },
             },
+            code = {
+                disable_background = true,
+                language_icon = false,
+                language_name = false,
+                border = "thin",
+                above = "─",
+                below = "─",
+                language_border = "─",
+            },
             bullet = {
                 icons = { "-", "-", "-", "-" },
             },

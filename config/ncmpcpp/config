@@ -1,5 +1,5 @@
 ncmpcpp_directory = "/home/meow/.config/ncmpcpp"
-mpd_music_dir = "/home/meow/archive/music"
+mpd_music_dir = "/home/meow/archive/music/TIDAL"
 lyrics_directory = "/home/meow/archive/music/.lyrics"
 allow_for_physical_item_deletion = no
 mpd_crossfade_time = "6"

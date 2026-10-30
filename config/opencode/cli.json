@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "system"
+  },
+  "tabs": {
+    "mode": "off"
+  },
+  "keybinds": {
+    "app.exit": "none"
+  }
+}

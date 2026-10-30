@@ -92,7 +92,7 @@ link() {
 }
 
 CONFIGS=(
-    alacritty atuin bash btop cava direnv emacs fastfetch fuzzel ghostty
+    alacritty atuin bash btop cava direnv emacs fastfetch fusion-harness fuzzel ghostty
     gtk-3.0 gtk-4.0 hypr jj kitty mako mpd mpv ncmpcpp nvim opencode
     qBittorrent quickshell sioyek starship tmux uzdoom
     wezterm yazi zathura zsh
@@ -110,6 +110,9 @@ fi
 
 run mkdir -p "$CONF/Cursor/User"
 link "$DOTS/config/Cursor/User/settings.json" "$CONF/Cursor/User/settings.json"
+
+run mkdir -p "$HOME/.pi/agent"
+link "$DOTS/config/pi/models.json" "$HOME/.pi/agent/models.json"
 
 link "$DOTS/config/zsh/.zshenv" "$HOME/.zshenv"
 link "$NOTES/HOME_STRUCTURE.md" "$HOME/CLAUDE.md"

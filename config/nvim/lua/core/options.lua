@@ -13,6 +13,7 @@ opt.ruler = false
 opt.showmode = false
 opt.showcmd = false
 
+opt.mouse = "a"
 opt.mousescroll = "ver:1"
 opt.scrolloff = 0
 opt.sidescrolloff = 0
@@ -44,6 +45,7 @@ opt.updatetime = 300
 
 opt.synmaxcol = 300
 
+opt.autoread = true
 opt.undofile = true
 opt.swapfile = false
 opt.backup = false

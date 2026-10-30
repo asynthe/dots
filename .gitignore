@@ -37,3 +37,9 @@ config/emacs/transient
 # Emacs backup files
 .#*
 \#*.org\#
+
+# Local AI provider credentials
+/config/fusion-harness/.env
+
+# OpenCode private service configuration
+/config/opencode/service.json

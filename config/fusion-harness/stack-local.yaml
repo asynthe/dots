@@ -1,0 +1,19 @@
+- name: deepseek
+  model: ollama/deepseek-r1:8b-fusion
+  thinking: low
+  architect: true
+  color: "#34D399"
+  append_system_prompt: |
+    Plan small, focused changes. Read project instructions and relevant files.
+    Delegate implementation to qwen. Keep plans and reviews concise.
+    Report concrete defects and evidence; do not invent test results.
+
+- name: qwen
+  model: ollama/qwen3.5:9b-fusion
+  thinking: off
+  primary: true
+  color: "#F59E0B"
+  append_system_prompt: |
+    Implement small, focused changes and follow project instructions.
+    Run relevant tests and report actual results. Never invent verification.
+    Work within the available context: read targeted files, not whole repositories.
