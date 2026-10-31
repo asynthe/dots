@@ -1,6 +1,6 @@
 _: {
   flake.modules.nixos.gaming-mode =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     let
       gaming-mode = pkgs.writeShellApplication {
         name = "gaming-mode";
@@ -26,16 +26,6 @@ _: {
         "-pipewire-dmabuf"
       ];
 
-      environment.systemPackages = [
-        gaming-mode
-        (pkgs.makeDesktopItem {
-          name = "gaming-mode";
-          desktopName = "Gaming Mode";
-          comment = "Leave Hyprland for the Steam Deck interface";
-          exec = lib.getExe gaming-mode;
-          icon = "steam";
-          categories = [ "Game" ];
-        })
-      ];
+      environment.systemPackages = [ gaming-mode ];
     };
 }
