@@ -13,7 +13,7 @@ fi
 #
 # Skip inside tmux: a new tmux session/window starts a login shell too,
 # and re-sourcing this would re-trigger uwsm start on every new window.
-# tty only: a display manager session (SteamOS boot entry) sources this too.
+# tty only: a display manager session would source this too.
 # `gaming-mode` leaves a flag and quits Hyprland: run the Steam Deck UI, then Hyprland again.
 if [[ -z "$TMUX" && $XDG_SESSION_TYPE == tty ]] && uwsm check may-start &>/dev/null; then
     while uwsm start -e -D Hyprland hyprland.desktop
