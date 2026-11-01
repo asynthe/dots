@@ -15,8 +15,11 @@ fi
 # and re-sourcing this would re-trigger uwsm start on every new window.
 # tty only: a display manager session would source this too.
 # `gaming-mode` leaves a flag and quits Hyprland: run the Steam Deck UI, then Hyprland again.
+# Hyprland can't take the seat from a background VT, so wait until this tty is in front.
 if [[ -z "$TMUX" && $XDG_SESSION_TYPE == tty ]] && uwsm check may-start &>/dev/null; then
-    while uwsm start -e -D Hyprland hyprland.desktop
+    while
+        until [[ $(</sys/class/tty/tty0/active) == tty$XDG_VTNR ]]; do sleep 1; done
+        uwsm start -e -D Hyprland hyprland.desktop
         [[ $(cat "$XDG_RUNTIME_DIR/session-next" 2>/dev/null) == gaming ]]
     do
         rm -f "$XDG_RUNTIME_DIR/session-next"
