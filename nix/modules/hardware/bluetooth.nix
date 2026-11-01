@@ -16,6 +16,8 @@ _: {
 
       sys.persist.directories = [ "/var/lib/bluetooth" ];
 
-      # TODO hardware.bluetooth.settings to disable hands-free mode, test with the nothing earphones
+      services.pipewire.wireplumber.extraConfig."51-bluetooth-no-autoswitch"."wireplumber.settings" = {
+        "bluetooth.autoswitch-to-headset-profile" = false;
+      };
     };
 }
