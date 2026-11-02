@@ -28,5 +28,38 @@
     },
     "editor.inlayHints.enabled": "off",
     "explorer.confirmDelete": false,
-    "claudeCode.preferredLocation": "panel"
+    "security.workspace.trust.untrustedFiles": "open",
+    "claudeCode.preferredLocation": "panel",
+    "python.languageServer": "None",
+    "basedpyright.analysis.typeCheckingMode": "standard",
+    "ruff.nativeServer": "on",
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+        }
+    },
+    "nix.enableLanguageServer": true,
+    "nix.serverPath": "nixd",
+    "nix.serverSettings": {
+        "nixd": {
+            "formatting": {
+                "command": ["nixfmt"]
+            },
+            "nixpkgs": {
+                "expr": "import (builtins.getFlake \"/home/meow/git/dots\").inputs.nixpkgs { }"
+            },
+            "options": {
+                "nixos": {
+                    "expr": "(builtins.getFlake \"/home/meow/git/dots\").nixosConfigurations.p1.options"
+                }
+            }
+        }
+    },
+    "[nix]": {
+        "editor.defaultFormatter": "jnoortheen.nix-ide",
+        "editor.formatOnSave": true
+    }
 }
