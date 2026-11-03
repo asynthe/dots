@@ -9,7 +9,7 @@ _: {
     hardware.nvidia = {
       modesetting.enable = true;
       nvidiaSettings = true;
-      open = false;
+      open = true;
       package = config.boot.kernelPackages.nvidiaPackages.latest;
       powerManagement.enable = true;
       powerManagement.finegrained = true;
