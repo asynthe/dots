@@ -1,0 +1,37 @@
+tabbar .box {
+    min-height: 0;
+    padding: 0;
+    background: #0d0d12;
+    box-shadow: none;
+    border: none;
+}
+
+tabbar tab {
+    min-height: 20px;
+    padding: 0 8px;
+    margin: 0;
+    border-radius: 0;
+    font-size: 10px;
+    color: alpha(#c0caf5, 0.45);
+    background: transparent;
+}
+
+tabbar tab:selected {
+    color: #c0caf5;
+    background: alpha(#c0caf5, 0.08);
+}
+
+tabbar tab button.tab-close-button,
+tabbar tab .tab-indicator {
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    -gtk-icon-size: 10px;
+}
+
+tabbar .start-action,
+tabbar .end-action {
+    padding: 0;
+    margin: 0;
+}

@@ -20,6 +20,12 @@ background-opacity = 0
 unfocused-split-opacity = 0.85
 background = #0d0d12
 
+# Hyprland draws no titlebars, so tabs get a thin flat strip instead of libadwaita's header.
+gtk-titlebar = false
+gtk-toolbar-style = flat
+gtk-wide-tabs = false
+gtk-custom-css = tabs.css
+
 keybind = clear
 confirm-close-surface = false
 
