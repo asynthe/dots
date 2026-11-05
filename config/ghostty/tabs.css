@@ -2,7 +2,7 @@ tabbar .box {
     min-height: 0;
     padding: 0;
     margin: 0;
-    background: #0d0d12;
+    background: #000000;
     box-shadow: none;
     border: none;
 }
@@ -24,22 +24,25 @@ tabbar tab indicator {
 }
 
 tabbar tab {
-    min-height: 15px;
-    padding: 0 10px;
+    min-height: 3px;
+    padding: 0;
+    margin: 0 1px;
     border-radius: 0;
-    font-family: "TX-02";
-    font-size: 10px;
-    color: alpha(#c0caf5, 0.4);
-    background: transparent;
+    background: #262626;
     box-shadow: none;
+}
+
+tabbar tab:hover {
+    background: #4d4d4d;
 }
 
 tabbar tab:selected,
 tabbar tab:selected:hover {
-    color: #c0caf5;
-    background: alpha(#c0caf5, 0.07);
+    background: #ffffff;
 }
 
+tabbar tab label,
+tabbar tab image,
 tabbar tab button.image-button,
 tabbar .start-action,
 tabbar .end-action {
@@ -47,6 +50,7 @@ tabbar .end-action {
     min-height: 0;
     padding: 0;
     margin: 0;
+    font-size: 0;
     opacity: 0;
     -gtk-icon-size: 0;
 }
