@@ -84,6 +84,29 @@
             backend.mode = if config.sys.hermes.dashboard then "dashboard" else "none";
             backend.host = config.sys.hermes.bind;
             backend.waitFor = lib.mkIf config.sys.hermes.waitForHost "hostname";
+
+            # hermes-proton plugin deps: nixpkgs' pgpy (0.6.0) is older than the
+            # >=0.6.1rc1 the plugin pins, so this packages the PyPI PGPy13 fork instead.
+            extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [
+              bcrypt
+              (buildPythonPackage rec {
+                pname = "pgpy13";
+                version = "0.6.1rc1";
+                format = "wheel";
+                src = fetchPypi {
+                  inherit pname version format;
+                  python = "py3";
+                  dist = "py3";
+                  sha256 = "sha256-yNbPPeoMwjNz/xxO15pqS/OSFr9UlwuufMplYAPRqk8=";
+                };
+                propagatedBuildInputs = [
+                  cryptography
+                  pyasn1
+                ];
+                doCheck = false;
+                pythonImportsCheck = [ "pgpy" ];
+              })
+            ];
           };
 
           # First run needs linking to the phone (notes: hermes.md).
