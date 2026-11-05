@@ -99,11 +99,16 @@
                   dist = "py3";
                   sha256 = "sha256-yNbPPeoMwjNz/xxO15pqS/OSFr9UlwuufMplYAPRqk8=";
                 };
-                propagatedBuildInputs = [
+                # cryptography/pyasn1 are not propagated: both already ship in the
+                # hermes sealed venv, and extraPythonPackages' collision checker
+                # refuses a build that reintroduces one as a plugin dependency.
+                # nativeCheckInputs only puts them on PYTHONPATH for this
+                # derivation's own build-time import check, not for consumers.
+                nativeCheckInputs = [
                   cryptography
                   pyasn1
                 ];
-                doCheck = false;
+                doCheck = true;
                 pythonImportsCheck = [ "pgpy" ];
               })
             ];
