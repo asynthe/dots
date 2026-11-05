@@ -20,10 +20,12 @@ background-opacity = 0
 unfocused-split-opacity = 0.85
 background = #0d0d12
 
-# Hyprland draws no titlebars, so tabs get a thin flat strip instead of libadwaita's header.
+# Hyprland draws no titlebars; tabs get a one-line text strip at the bottom, like tmux's status line.
+window-decoration = none
 gtk-titlebar = false
 gtk-toolbar-style = flat
 gtk-wide-tabs = false
+gtk-tabs-location = bottom
 gtk-custom-css = tabs.css
 
 keybind = clear

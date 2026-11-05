@@ -1,37 +1,52 @@
 tabbar .box {
     min-height: 0;
     padding: 0;
+    margin: 0;
     background: #0d0d12;
     box-shadow: none;
     border: none;
 }
 
-tabbar tab {
-    min-height: 20px;
-    padding: 0 8px;
-    margin: 0;
-    border-radius: 0;
-    font-size: 10px;
-    color: alpha(#c0caf5, 0.45);
-    background: transparent;
-}
-
-tabbar tab:selected {
-    color: #c0caf5;
-    background: alpha(#c0caf5, 0.08);
-}
-
-tabbar tab button.tab-close-button,
-tabbar tab .tab-indicator {
+tabbar tabbox {
     min-height: 0;
-    min-width: 0;
     padding: 0;
-    margin: 0;
-    -gtk-icon-size: 10px;
 }
 
+tabbar tabbox > tabboxchild {
+    border-radius: 0;
+}
+
+tabbar tabbox > separator,
+tabbar tab indicator {
+    opacity: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+tabbar tab {
+    min-height: 15px;
+    padding: 0 10px;
+    border-radius: 0;
+    font-family: "TX-02";
+    font-size: 10px;
+    color: alpha(#c0caf5, 0.4);
+    background: transparent;
+    box-shadow: none;
+}
+
+tabbar tab:selected,
+tabbar tab:selected:hover {
+    color: #c0caf5;
+    background: alpha(#c0caf5, 0.07);
+}
+
+tabbar tab button.image-button,
 tabbar .start-action,
 tabbar .end-action {
+    min-width: 0;
+    min-height: 0;
     padding: 0;
     margin: 0;
+    opacity: 0;
+    -gtk-icon-size: 0;
 }
