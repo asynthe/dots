@@ -24,7 +24,7 @@ background = #0d0d12
 window-decoration = none
 gtk-titlebar = false
 gtk-toolbar-style = flat
-gtk-wide-tabs = false
+gtk-wide-tabs = true
 gtk-tabs-location = bottom
 gtk-custom-css = tabs.css
 
