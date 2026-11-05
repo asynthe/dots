@@ -295,6 +295,8 @@ for _, class in ipairs(noDimClasses) do
     hl.window_rule({ match = { class = class }, opacity = "1 override 1 override 1 override" })
 end
 
+hl.window_rule({ name = "codium-glass", match = { class = "^codium$" }, opacity = "0.85 override 0.78 override" })
+
 hl.window_rule({
     name = "steam-games-fullscreen",
     match = { class = "^steam_app_[0-9]+$" },
