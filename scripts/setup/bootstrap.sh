@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-DOTS="$HOME/git/dots"
+DOTS="${DOTS:-$HOME/git/dots}"
 HTTPS="https://gitlab.com/asynthe/dots.git"
 GITLAB="git@gitlab.com:asynthe/dots.git"
 GITHUB="git@github.com:asynthe/dots.git"
@@ -15,7 +15,11 @@ note() { echo -e "  ${g}[+]${nc} $*"; }
 warn() { echo -e "  ${y}[!]${nc} $*"; }
 
 command -v git >/dev/null || {
-    echo -e "  ${r}[x]${nc} git not found — try: nix-shell -p git --run 'curl -fsSL ... | bash'"
+    if [ -e /etc/NIXOS ]; then
+        echo -e "  ${r}[x]${nc} git not found — try: nix-shell -p git --run 'curl -fsSL ... | bash'"
+    else
+        echo -e "  ${r}[x]${nc} git not found — install it with the package manager (Gentoo: emerge dev-vcs/git)"
+    fi
     exit 1
 }
 
@@ -39,4 +43,4 @@ if [ ! -d "$HOME/git/notes" ]; then
 fi
 
 echo
-exec "$DOTS/scripts/home_setup.sh" "$@"
+exec "$DOTS/scripts/setup/setup.sh" "$@"

@@ -21,7 +21,7 @@ switch_case_indent = true
 [{Makefile,*.mk}]
 indent_style = tab
 
-[{config/mpv/scripts/osc.lua,config/mpv/scripts/thumbfast.lua,config/mpv/scripts/autoload.lua,scripts/backup/calendar/google_api.py,scripts/backup/calendar/_hermes_home.py,gentoo/**}]
+[{config/mpv/scripts/osc.lua,config/mpv/scripts/thumbfast.lua,config/mpv/scripts/autoload.lua,gentoo/**}]
 ignore = true
 
 [*.nix]

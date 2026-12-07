@@ -8,7 +8,7 @@ APPLY=1
 GIT_ROOT="$HOME/git"
 export GIT_TERMINAL_PROMPT=0
 
-IGNORES=(.claude .DS_Store)
+IGNORES=(.claude)
 
 read -r -d '' ATTRS <<'EOF'
 * text=auto eol=lf
@@ -71,7 +71,7 @@ for repo in "${repos[@]}"; do
 
     while IFS= read -r tracked; do
         warn "tracked, needs git rm -r --cached: $tracked"
-    done < <(git -C "$repo" ls-files | grep -E '(^|/)(\.claude|\.DS_Store)(/|$)')
+    done < <(git -C "$repo" ls-files | grep -E '(^|/)\.claude(/|$)')
 
     gi="$repo/.gitignore"
     for pat in "${IGNORES[@]}"; do

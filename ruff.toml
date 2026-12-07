@@ -3,8 +3,6 @@ target-version = "py313"
 
 extend-exclude = [
     "gentoo",
-    "scripts/backup/calendar/google_api.py",
-    "scripts/backup/calendar/_hermes_home.py",
 ]
 
 [lint]

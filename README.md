@@ -30,9 +30,9 @@ git clone https://github.com/asynthe/dots.git
 | path | what |
 | --- | --- |
 | `flake.nix`, `nix/` | NixOS system, dendritic flake-parts |
-| `config/` | dotfiles, symlinked into `~/.config` by `scripts/home_setup.sh` |
-| `scripts/` | bootstrap, Hyprland helpers, backups, repo maintenance |
-| `gentoo/` | Gentoo `make.conf` (the rest is in tag `gentoo-p1-2026-10`) |
+| `config/` | dotfiles, symlinked into `~/.config` by `scripts/setup/setup.sh` |
+| `scripts/` | `setup/` (bootstrap.sh, setup.sh for NixOS and other Linux, sync_repos.sh), `gentoo/`, Hyprland helpers, backups |
+| `gentoo/` | Gentoo `make.conf`, used by `scripts/gentoo/gentoo.sh` (the rest is in tag `gentoo-p1-2026-10`) |
 | `secrets/` | sops-encrypted, age key from `~/git/auth` |
 
 ## Install
@@ -40,18 +40,22 @@ git clone https://github.com/asynthe/dots.git
 ```sh
 nix run nixpkgs#git -- clone https://gitlab.com/asynthe/dots.git ~/git/dots
 sudo nixos-rebuild switch --flake ~/git/dots#p1
-~/git/dots/scripts/bootstrap.sh --apply
+~/git/dots/scripts/setup/bootstrap.sh --apply
 ```
 
 After that, `nh os switch` rebuilds, `nix fmt` formats and `nix flake check`
 verifies.
+
+Other Linux: clone the same way (with the distro's git), skip the
+`nixos-rebuild` line, and run `bootstrap.sh --apply`. `setup.sh` detects that
+it isn't on NixOS and also writes the Firefox policies under `/etc`. On Gentoo,
+`scripts/gentoo/gentoo.sh` handles portage, kernel and tuning.
 
 ## My current setup
 
 | Device            | OS               |
 | ----------------- | ---------------- |
 | Thinkpad P1 Gen 7 | NixOS            |
-| Macbook Air M2    | macOS            |
 
 
 *Resources*

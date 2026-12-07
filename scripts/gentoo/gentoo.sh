@@ -2,7 +2,8 @@
 # Gentoo on p1, from the repo's gentoo/ config. Usage and the reasoning behind each step: notes/gentoo.md.
 set -uo pipefail
 
-MAKECONF=~/git/dots/gentoo/make.conf
+DOTS=${DOTS:-$HOME/git/dots}
+MAKECONF=$DOTS/gentoo/make.conf
 E=/etc/portage
 LOGS=~/.local/state/p1-setup/logs
 GAMES=(app-emulation/wine-staging app-emulation/winetricks dev-lang/mono games-util/lutris games-util/gamemode app-emulation/protontricks games-util/protonup-rs games-util/steam-launcher games-arcade/osu-lazer games-engines/uzdoom games-emulation/dolphin games-emulation/pcsx2 games-emulation/ppsspp games-emulation/azahar games-emulation/rpcs3 games-emulation/eden)
@@ -34,7 +35,7 @@ portage() {
         pull)
             diff -u --color=auto "$MAKECONF" "$E/make.conf" && return 0
             ask "Copy $E/make.conf into the repo?" || return 1
-            cp "$E/make.conf" "$MAKECONF" && git -C ~/git/dots status --short gentoo
+            cp "$E/make.conf" "$MAKECONF" && git -C "$DOTS" status --short gentoo
             ;;
         *) usage ;;
     esac
@@ -259,7 +260,7 @@ system_hw() {
     ask "Do all of these?" || return 0
     sudo mkdir -p /etc/keyd
     printf '[ids]\n04fe:0021\n\n[main]\nmuhenkan = leftmeta\nhenkan = rightmeta\n' | sudo tee /etc/keyd/hhkb.conf
-    printf '[ids]\n*\n\n[main]\nf23 = command(%s)\n' "$HOME/git/dots/scripts/hypr/key-copilot-hermes.sh" |
+    printf '[ids]\n*\n\n[main]\nf23 = command(%s)\n' "$DOTS/scripts/hypr/copilot-key.sh" |
         sudo tee /etc/keyd/default.conf
     sudo systemctl enable --now keyd colord bluetooth
     sudo sed -i 's/^#AutoEnable=true$/AutoEnable=true/' /etc/bluetooth/main.conf
@@ -316,7 +317,6 @@ EOF
     chmod 600 ~/.ssh/config
     cat >~/.ssh/authorized_keys <<'EOF'
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGDnUPjUAi2Red+yEOocv3LorVYbA3VHTI6z4QjGX+9T s24
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRuhUZDJsm4KiLYGqo5g2Usd3fvW5Tu+sCr5O5CRaQ8 macbook
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0H7gtdrNpsghM6LQ3jPDoeDkJMQW4/YDfc+DzMF1/j p1
 EOF
     chmod 600 ~/.ssh/authorized_keys

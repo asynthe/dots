@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-PROFILES=(default study work infra other)
+PROFILES=(default study work infra)
 FF="$HOME/.config/mozilla/firefox"
 FIREFOX=$(command -v firefox || command -v firefox-bin) || {
     notify-send -u critical firefox "firefox not installed"
@@ -13,7 +13,10 @@ usage() { printf 'usage: browser.sh [-p | profile [seed-url...]]\n  no profile: 
 p=${1:-default}
 (($#)) && shift
 if [ "$p" = -p ]; then
-    p=$(printf '%s\n' "${PROFILES[@]}" | fuzzel --dmenu --prompt 'firefox: ') || exit 0
+    # fuzzel shows labels; the first word is the profile name.
+    p=$(printf '%s\n' "${PROFILES[@]}" | sed 's|^infra$|infra / personal|' |
+        fuzzel --dmenu --prompt 'firefox: ') || exit 0
+    p=${p%% *}
     [ -n "$p" ] || exit 0
 fi
 case " ${PROFILES[*]} " in
@@ -30,7 +33,7 @@ prof=$(awk -F= -v d="$FF" -v n="$p" '
     $1 == "Name" { name = $2 } $1 == "Path" { path = $2 } $1 == "IsRelative" { rel = $2 + 0 }
     END { out() }' "$FF/profiles.ini" 2>/dev/null)
 if [ -z "$prof" ]; then
-    notify-send -u critical firefox "no profile '$p' — close firefox, run home_setup.sh --apply"
+    notify-send -u critical firefox "no profile '$p' — close firefox, run scripts/setup/setup.sh --only firefox --apply"
     exit 1
 fi
 
