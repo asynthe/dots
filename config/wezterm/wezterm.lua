@@ -4,7 +4,6 @@ local config = wezterm.config_builder()
 
 -- Win+<key> is mostly reserved by Windows (Win+L locks, Win+Z snaps, ...), so use Ctrl there.
 local is_windows = wezterm.target_triple:find("windows") ~= nil
-local is_linux = wezterm.target_triple:find("linux") ~= nil
 local mod = is_windows and "CTRL" or "SUPER"
 
 local keybinds = {
@@ -54,8 +53,8 @@ local keybinds = {
 
 local opts = {
     font = wezterm.font_with_fallback({
-        { family = "TX-02", stretch = "Condensed" },
         "JetBrainsMono Nerd Font",
+        "JetBrains Mono",
         "Noto Color Emoji",
     }),
     font_size = 12.0,
@@ -87,10 +86,6 @@ if is_windows then
     end
     opts.default_prog = { pwsh and "pwsh.exe" or "powershell.exe", "-NoLogo" }
     opts.window_background_opacity = 0.85
-end
-
--- TX-02 is in assets/fonts, installed by hand on non-NixOS systems.
-if is_linux then
 end
 
 return opts

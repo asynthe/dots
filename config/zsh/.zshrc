@@ -1,7 +1,6 @@
 # Don't do anything if not running interactively.
 [[ $- != *i* ]] && return
 
-export DOTS_DIR=$HOME/git/dots
 export EDITOR=nvim
 export GNUPGHOME=$HOME/.local/share/gnupg
 export GPG_TTY=$(tty)

@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    "opencode-agents-watcher@0.1.0"
+  ],
   "theme": {
     "name": "system"
   },
@@ -8,5 +11,8 @@
   },
   "keybinds": {
     "app.exit": "none"
+  },
+  "session": {
+    "sidebar": "hide"
   }
 }

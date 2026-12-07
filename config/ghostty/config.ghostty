@@ -10,11 +10,7 @@ window-padding-x = 14
 window-padding-y = 14
 
 font-size = 13
-font-family = TX-02
-font-style = Condensed
-font-style-bold = Bold Condensed
-font-style-italic = Condensed Oblique
-font-style-bold-italic = Bold Condensed Oblique
+font-family = JetBrainsMono Nerd Font
 
 background-opacity = 0
 unfocused-split-opacity = 0.85

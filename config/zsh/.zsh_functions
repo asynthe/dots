@@ -17,23 +17,13 @@ function h() {
     [[ -n "$cmd" ]] && print -z -- "$cmd"
 }
 
-# fzf over the reading shelf, opens the picks in zathura.
-book() {
-  emulate -L zsh
-  local root=${BOOK_DIR:-$HOME/archive/media/book/reading}
-  [[ -d $root ]] || { print -ru2 "book: not a directory: $root"; return 1 }
-
-  local preview=${DOTS_DIR:-$HOME/git/dots}/scripts/book_preview.sh
-  local -a picks
-  picks=("${(@f)$(cd -- "$root" && fd --type f -e pdf -e epub . | sort |
-    fzf --multi \
-        --prompt='book > ' \
-        --header='enter: open in zathura   tab: select several' \
-        --preview="'$preview' '$root'/{}" \
-        --preview-window='right,55%,border-left')}")
-
-  [[ -n ${picks[1]:-} ]] || return 0
-  pdf "${(@)picks/#/$root/}"
+# Notes: nvim inside ~/git/notes on index.md, in the notes layout (no tree,
+# no statusline). Subshell, so this shell's cwd stays put. `note x.md` opens x.md.
+note() {
+  local root=${NOTES_DIR:-$HOME/git/notes}
+  [[ -d $root ]] || { print -ru2 "note: not a directory: $root"; return 1 }
+  (( $# )) || set -- index.md
+  ( cd -- "$root" && nvim "$@" )
 }
 
 # Open PDFs detached, so the shell stays usable.
@@ -289,15 +279,15 @@ _check_repo_ask() {
   print -r -- $out >| $file.tmp && mv -f $file.tmp $file
 }
 
-# Prune system generations (default 2), then GC.
+# Prune system generations (default 3), then GC.
 nix-clean() {
   emulate -L zsh
-  local keep=2 dry=0
+  local keep=3 dry=0
   while (( $# )); do
     case $1 in
       -n|--dry-run) dry=1 ;;
       <->)          keep=$1 ;;
-      *) print -ru2 "nix-clean: usage: nix-clean [-n] [keep=2]"; return 1 ;;
+      *) print -ru2 "nix-clean: usage: nix-clean [-n] [keep=3]"; return 1 ;;
     esac
     shift
   done

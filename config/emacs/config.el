@@ -121,18 +121,12 @@
 ;(setq pixel-scroll-precision-large-scroll-height 40.0) ; Scroll with mouse as smooth as touchpad
 ;(setq pixel-scroll-use-momentum t)         ; Keep the momentum when scrolling
 
-(setq mac-mouse-whell-mode t)
-
 (cond
- ((and (eq system-type 'gnu/linux)
+ ((eq system-type 'gnu/linux)
 
   ;; This are the two lines that set up transparency, you can use them outside the cond if you want.
   (set-frame-parameter nil 'alpha-background 80)                    ; For current frame
-  (add-to-list 'default-frame-alist '(alpha-background . 80))))     ; For new frames
-
- ((eq system-type 'darwin)
-  (set-frame-parameter nil 'alpha '(70 . 80))
-  (add-to-list 'default-frame-alist '(alpha . (80 . 80))))
+  (add-to-list 'default-frame-alist '(alpha-background . 80)))      ; For new frames
 
  ((eq system-type 'windows-nt)
   (set-frame-parameter nil 'alpha '(80 . 80))
@@ -190,10 +184,10 @@
 (set-face-attribute 'font-lock-keyword-face nil :slant 'italic)                     ; Makes commented text and keywords italics, works in emacsclient
 
 (cond
- ((or (eq system-type 'gnu/linux) (eq system-type 'darwin)) 
+ ((eq system-type 'gnu/linux) 
   (progn
 
-    ; Linux and macOS configuration
+    ; Linux configuration
     (add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font 14"))       ; Required by emacsclient, if not used fonts will appear smaller
     (set-face-attribute 'default nil
                         :font "JetBrainsMono Nerd Font 14"
@@ -242,7 +236,7 @@
 (setq org-link-frame-setup '((file . find-file)))  
 
 (setq 
-      ; TODO Set condition for Linux, macOS, and Windows
+      ; TODO Set condition for Linux and Windows
       org-directory "~/git/notes/org"
       org-id-track-globally t
       org-return-follows-link t
@@ -268,7 +262,6 @@
   :custom
   (org-roam-directory (cond
                        ((eq system-type 'gnu/linux) "~/git/notes/org")
-                       ((eq system-type 'darwin) "~/ben/notes/org")
                        ((eq system-type 'windows-nt) "C:/Users/Ben/Desktop/ben/notes/org")
                        (t "~/git/notes")))
   :config
