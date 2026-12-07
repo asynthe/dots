@@ -1,5 +1,4 @@
 local markdown_maps = {
-    { "<leader>ny", "<cmd>Obsidian yesterday<CR>", "Yesterday's note" },
     { "<leader>ns", "<cmd>Obsidian search<CR>", "Search notes" },
     { "<leader>nq", "<cmd>Obsidian quick_switch<CR>", "Quick switch" },
     { "<leader>nb", "<cmd>Obsidian backlinks<CR>", "Backlinks" },
@@ -24,8 +23,20 @@ return {
         cmd = "Obsidian",
         dependencies = { "nvim-lua/plenary.nvim" },
         keys = {
-            { "<leader>nn", "<cmd>Obsidian new<CR>", desc = "New note" },
-            { "<leader>nt", "<cmd>Obsidian today<CR>", desc = "Today's note" },
+            {
+                "<leader>nn",
+                function()
+                    require("core.notes").picker()
+                end,
+                desc = "Notes (open or create)",
+            },
+            {
+                "<leader>ng",
+                function()
+                    require("core.notes").sync()
+                end,
+                desc = "Commit and push notes",
+            },
         },
         opts = {
             legacy_commands = false,
@@ -35,12 +46,14 @@ return {
                     path = require("host").git_root .. "/notes",
                 },
             },
+            notes_subdir = "notes",
+            new_notes_location = "notes_subdir",
+            attachments = { folder = "img" },
+            note_id_func = function(title, dir)
+                return require("obsidian.builtin").title_id(title, dir)
+            end,
             picker = { name = "fzf-lua" },
             ui = { enable = false },
-            daily_notes = {
-                folder = "daily",
-                date_format = "YYYYMMDD_[notes]",
-            },
         },
         config = function(_, opts)
             require("obsidian").setup(opts)

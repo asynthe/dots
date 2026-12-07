@@ -15,9 +15,8 @@ return {
             }
 
             dashboard.section.buttons.val = {
-                dashboard.button(".", "open note", "<cmd>lua require('core.notes').picker()<CR>"),
-                dashboard.button("n", "today's note", "<cmd>Obsidian today<CR>"),
                 dashboard.button("c", "code", "<cmd>lua require('core.code').picker()<CR>"),
+                dashboard.button("n", "notes", "<cmd>lua require('core.notes').picker()<CR>"),
                 dashboard.button("f", "find file", "<cmd>Yazi cwd<CR>"),
                 dashboard.button("q", "quit", "<cmd>qa<CR>"),
             }

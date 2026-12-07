@@ -14,7 +14,10 @@ vim.api.nvim_create_autocmd("FileType", {
     group = augroup,
     pattern = "markdown",
     callback = function(ev)
-        vim.opt_local.foldenable = false
+        vim.opt_local.foldmethod = "expr"
+        vim.opt_local.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        vim.opt_local.foldlevel = 99
+        vim.opt_local.foldenable = true
         vim.opt_local.conceallevel = 2
         vim.opt_local.concealcursor = "n"
         vim.opt_local.expandtab = true
@@ -25,6 +28,7 @@ vim.api.nvim_create_autocmd("FileType", {
             local marker = vim.api.nvim_get_current_line():match("^(%s*[-*+] )")
             return marker and ("<CR>" .. marker) or "<CR>"
         end, { buffer = ev.buf, expr = true, desc = "New list item" })
+        vim.keymap.set("n", "<leader>nf", "zMzvzz", { buffer = ev.buf, desc = "Focus section" })
     end,
 })
 
@@ -66,6 +70,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 require("core.codeblocks").setup(augroup)
+require("core.ide").setup(augroup)
 
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave", "TermClose" }, {
     group = augroup,

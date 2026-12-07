@@ -3,7 +3,6 @@ local M = {}
 local uname = vim.uv.os_uname()
 
 M.sysname = uname.sysname
-M.is_mac = uname.sysname == "Darwin"
 M.is_linux = uname.sysname == "Linux"
 M.is_nixos = vim.uv.fs_stat("/etc/NIXOS") ~= nil
 M.is_windows = vim.fn.has("win32") == 1

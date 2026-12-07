@@ -50,26 +50,54 @@ function M.picker()
         table.insert(entries, key)
     end
 
+    table.sort(entries)
+
+    local function new_note()
+        local title = vim.trim(fzf.get_last_query() or "")
+        if title == "" then
+            return
+        end
+        vim.cmd("Obsidian new " .. title)
+    end
+
     fzf.fzf_exec(entries, {
         prompt = "Notes> ",
+        winopts = { title = " enter: open · no match: create · ctrl-x: create " },
         actions = {
             ["default"] = function(sel)
                 if sel and sel[1] and path_map[sel[1]] then
                     vim.cmd("edit " .. vim.fn.fnameescape(path_map[sel[1]]))
+                else
+                    new_note()
                 end
             end,
+            ["ctrl-x"] = new_note,
         },
     })
 end
 
-local function daily_dir()
-    return require("host").git_root .. "/notes/daily"
-end
-
-function M.daily_folder()
-    local dir = daily_dir()
-    vim.fn.mkdir(dir, "p")
-    require("yazi").yazi(nil, dir)
+function M.sync()
+    local dir = require("host").git_root .. "/notes"
+    pcall(vim.cmd.wall)
+    local function git(args, next)
+        vim.system(vim.list_extend({ "git", "-C", dir }, args), { text = true }, function(out)
+            vim.schedule(function()
+                next(out)
+            end)
+        end)
+    end
+    git({ "add", "-A" }, function()
+        git({ "commit", "-m", "notes: " .. os.date("%Y-%m-%d %H:%M") }, function()
+            vim.notify("Pushing notes…")
+            git({ "push", "origin", "HEAD" }, function(out)
+                if out.code == 0 then
+                    vim.notify("Notes pushed")
+                else
+                    vim.notify("Notes push failed:\n" .. (out.stderr or ""), vim.log.levels.ERROR)
+                end
+            end)
+        end)
+    end)
 end
 
 return M

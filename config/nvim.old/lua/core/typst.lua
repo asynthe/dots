@@ -1,7 +1,7 @@
 -- Live preview for Typst books. A file belongs to the nearest book.typ above
 -- it (sakuhin layout: NNNN_slug/book.typ + chapters/), or to itself if none.
 -- `typst watch` recompiles on save and the viewer reloads the PDF by itself:
--- SumatraPDF on Windows, zathura on Linux, Preview on macOS.
+-- SumatraPDF on Windows, zathura on Linux.
 local host = require("host")
 
 local M = {}
@@ -15,9 +15,6 @@ function M.book(buf)
 end
 
 local function viewer()
-    if host.is_mac then
-        return { "open" }
-    end
     if host.has("zathura") then
         return { "zathura" }
     end

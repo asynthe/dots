@@ -53,6 +53,10 @@ map("n", "<leader>un", function()
     end
 end, { desc = "Cycle line numbers" })
 
+map("n", "<leader>ui", function()
+    require("core.ide").toggle()
+end, { desc = "IDE layout" })
+
 map("n", "<leader>ud", function()
     local on = not vim.diagnostic.is_enabled()
     vim.diagnostic.enable(on)
@@ -60,5 +64,5 @@ map("n", "<leader>ud", function()
 end, { desc = "Diagnostics" })
 
 map("n", "<leader>hk", function()
-    vim.system({ "zathura", vim.fs.normalize("~/git/notes/nvim/keybindings.pdf") }, { detach = true })
+    vim.system({ "zathura", require("host").git_root .. "/notes/sheets/nvim-keybinds.pdf" }, { detach = true })
 end, { desc = "Keybindings cheat sheet" })
