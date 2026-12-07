@@ -8,25 +8,6 @@ _: {
     systemd.packages = [ pkgs.hyprpolkitagent ];
     systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
 
-    systemd.user.services."hyprland-dpms-resume" = {
-      description = "Re-enable Hyprland displays after resume";
-      after = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-      ];
-      wantedBy = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-      ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
-        ExecStart = "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms(\"on\")'";
-      };
-    };
-
     environment.systemPackages = with pkgs; [
 
       brightnessctl
@@ -47,6 +28,8 @@ _: {
       awww
       waypaper
       linux-wallpaperengine
+      mpvpaper
+      ffmpeg-full # the same package base/cli.nix installs: one ffmpeg, no buildEnv collision
 
       hyprpolkitagent
       adw-gtk3

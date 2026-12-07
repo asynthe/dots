@@ -34,7 +34,6 @@ _: {
       mediainfo
       ncdu
       neomutt
-      nh
       ntfs3g
       pciutils
       poppler-utils
@@ -60,7 +59,6 @@ _: {
       zoxide
 
       cachix
-      python3
 
       asciiquarium-transparent
       fastfetch

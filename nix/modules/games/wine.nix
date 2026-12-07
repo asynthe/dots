@@ -1,20 +1,12 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.nixos.wine =
     { pkgs, ... }:
-    let
-      wine-staging =
-        inputs.nixpkgs-wine.legacyPackages.${pkgs.stdenv.hostPlatform.system}.wineWow64Packages.staging;
-    in
     {
-      environment.systemPackages = [
-        wine-staging
-      ]
-      ++ (with pkgs; [
+      environment.systemPackages = with pkgs; [
+        wineWow64Packages.staging
+        wineWow64Packages.fonts
         winetricks
         mono
-        wineWow64Packages.waylandFull
-        wineWow64Packages.fonts
-      ]);
+      ];
     };
 }

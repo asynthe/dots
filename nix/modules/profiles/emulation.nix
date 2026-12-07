@@ -9,10 +9,10 @@
       azahar
       ppsspp
       pcsx2
-      rpcs3
-      eden
+      #rpcs3
+      #eden # Switch is ryubing
       ryubing
-      xenia
+      #xenia
       emulation-station
     ];
   };

@@ -1,38 +1,42 @@
 _: {
   flake.modules.nixos.neovim = { pkgs, ... }: {
+    # Lets Mason's prebuilt (dynamically linked) LSP/formatter binaries run.
+    programs.nix-ld.enable = true;
+
     environment.systemPackages = with pkgs; [
       neovim
 
-      git
-      gcc
-      nodejs
-      tree-sitter
+      # Temporarily disabled while rebuilding the config from scratch (neovim course).
+      # git
+      gcc # nvim-treesitter compiles parsers
+      # nodejs
+      # tree-sitter
 
-      ripgrep
-      fd
+      # ripgrep
+      # fd
 
-      yazi
+      # yazi
 
-      nixd
-      bash-language-server
-      pyright
-      rust-analyzer
-      typescript-language-server
-      marksman
-      lua-language-server
-      gopls
-      vscode-langservers-extracted
-      yaml-language-server
+      # nixd
+      # bash-language-server
+      # pyright
+      # rust-analyzer
+      # typescript-language-server
+      # marksman
+      # lua-language-server
+      # gopls
+      # vscode-langservers-extracted
+      # yaml-language-server
 
-      stylua
-      nixfmt
-      ruff
-      shfmt
-      prettierd
+      # stylua
+      # nixfmt
+      # ruff
+      # shfmt
+      # prettierd
 
-      wl-clipboard
+      # wl-clipboard
 
-      imagemagick
+      # imagemagick
     ];
   };
 }

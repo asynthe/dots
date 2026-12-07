@@ -48,7 +48,7 @@ _: {
               mv /btrfs_tmp/root "/btrfs_tmp/old_roots/$timestamp"
           fi
 
-          for i in $(find /btrfs_tmp/old_roots/ -maxdepth 1 -mtime +30); do
+          for i in $(find /btrfs_tmp/old_roots/ -mindepth 1 -maxdepth 1 -mtime +30); do
               btrfs subvolume delete --recursive "$i"
           done
 

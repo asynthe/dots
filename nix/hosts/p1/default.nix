@@ -31,11 +31,13 @@
       fingerprint
       tpm
       secure-boot
+      aarch64-emulation
 
       tailscale
       mullvad
       mullvad-tailscale
-      syncthing
+      #syncthing # unused; re-enable the aspect to sync again
+      lan-port # `lan-port run 3000 -- ...`: audioland's port, open only while it runs
       share
     ];
 
@@ -51,7 +53,12 @@
       "/home/shared/anime" = "/home/meow/archive/media/anime";
       "/home/shared/arcade" = "/home/meow/archive/arcade";
       "/home/shared/book" = "/home/meow/archive/media/book";
-      "/home/shared/games" = "/home/meow/archive/games";
+      # Read-only: Wine/Proton prefixes live here (archive/games/<Game>/prefix), and a
+      # writable share would let `shared` swap an .exe this account runs.
+      "/home/shared/games" = {
+        source = "/home/meow/archive/games";
+        writable = false;
+      };
       "/home/shared/movies" = "/home/meow/archive/media/movies";
       "/home/shared/music" = "/home/meow/archive/media/music";
       "/home/shared/roms" = "/home/meow/archive/roms";
@@ -59,7 +66,42 @@
       "/home/shared/youtube" = "/home/meow/archive/media/youtube";
     };
 
-    sys.wazuh.syslogTarget = "192.168.1.142";
+    # The archive is 1.4 TB, mostly media: not worth a daily rescan; new files are caught on
+    # access in ~/downloads. games/ stays scanned: Wine/Proton prefixes live there.
+    sys.clamav.exclude = [
+      "^/home/meow/archive/(arcade|knowledge|media|monero|music|pics_camera|roms|vn|wallpaper)/"
+      "^/home/meow/archive/[^/]*$"
+    ];
+
+    # wazuh-syslog aspect parked (profile-security.nix); re-enable both together.
+    # sys.wazuh.syslogTarget = "192.168.1.142";
+
+    # Discord voice/video straight out, not through Mullvad.
+    sys.mullvad.exclude = [ pkgs.vesktop ];
+    # No traffic while the tunnel is down, so a dropped VPN can't leak. To use Tailscale
+    # without Mullvad, or log in to a captive portal: `mullvad lockdown-mode set off`
+    # (back on at the next daemon start or `mullvad lockdown-mode set on`).
+    sys.mullvad.lockdown = true;
+
+    # Hermes Desktop (Electron): the Copilot key's scratchpad (scripts/hypr/copilot-key.sh).
+    sys.hermes.desktop = true;
+
+    # Quiet over fast on AC; games switch to performance on their own (sys.power.gaming).
+    sys.power.ac = "balanced";
+    sys.power.gaming.processes = [
+      "retroarch"
+      "dolphin-emu"
+      "Cemu"
+      "cemu"
+      "azahar"
+      "ppsspp"
+      "pcsx2-qt"
+      "eden"
+      "Ryujinx"
+      "xenia_canary"
+      "uzdoom"
+      "stepmania"
+    ];
 
     sys.gpu.intelBusId = "PCI:0:2:0";
     sys.gpu.nvidiaBusId = "PCI:1:0:0";

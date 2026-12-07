@@ -19,20 +19,19 @@
 
         env = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
+          # Signal lives on the personal-profile gateway; adding SIGNAL_ACCOUNT /
+          # SIGNAL_ALLOWED_USERS / SIGNAL_HOME_CHANNEL here (with signal = true)
+          # would make the system service answer on the same number too.
           default = {
             CLAUDE_CODE_OAUTH_TOKEN = "hermes/CLAUDE_CODE_OAUTH_TOKEN";
-            # Unset SIGNAL_ALLOWED_USERS lets anyone DM the bot.
-            SIGNAL_ACCOUNT = "hermes/SIGNAL_ACCOUNT";
-            SIGNAL_ALLOWED_USERS = "hermes/SIGNAL_ALLOWED_USERS";
-            SIGNAL_HOME_CHANNEL = "hermes/SIGNAL_HOME_CHANNEL";
           };
           description = "Env vars mapped to their sops key paths; `{}` defers auth to `hermes auth`";
         };
 
         signal = lib.mkOption {
           type = lib.types.bool;
-          default = true;
-          description = "Run a signal-cli HTTP daemon on 127.0.0.1:8080 for the Signal gateway";
+          default = false;
+          description = "Run a signal-cli HTTP daemon on 127.0.0.1:8080 for the system service's Signal gateway";
         };
 
         dashboard = lib.mkEnableOption "the browser admin panel and /api sockets";
@@ -51,7 +50,7 @@
 
         desktop = lib.mkOption {
           type = lib.types.bool;
-          default = true;
+          default = false;
           description = "Install the Electron desktop app, sharing the CLI's HERMES_HOME";
         };
       };
@@ -60,6 +59,8 @@
         let
           env = config.sys.hermes.env;
           hasEnv = env != { };
+          # Personal profile; lives on the /home subvolume, which the rollback never wipes.
+          personalHome = "${config.users.users.${config.sys.user}.home}/.local/share/hermes";
         in
         {
           sops.secrets = lib.mapAttrs' (name: key: lib.nameValuePair "hermes-${name}" { inherit key; }) env;
@@ -129,14 +130,59 @@
               RestartSec = 10;
             };
           };
+          # Personal-profile gateway (~/.local/share/hermes, own signal-cli on :8081).
+          # Declared here because `hermes gateway install` pins a /nix/store path that
+          # GC deletes, and on a Nix install it can't even run (writes into the store).
+          # Same name as the old generated unit so `hermes gateway status/restart` find it.
+          # /run/current-system keeps it on the current build across rebuilds.
+          systemd.user.services.hermes-gateway-4d740e4f =
+            let
+              home = personalHome;
+            in
+            {
+              description = "Hermes Agent Gateway - Messaging Platform Integration";
+              wantedBy = [ "default.target" ];
+              unitConfig = {
+                ConditionUser = config.sys.user;
+                StartLimitIntervalSec = 0;
+              };
+              environment = {
+                HERMES_HOME = home;
+                HERMES_SUPERVISED_CHILD = "1";
+              };
+              path = [ "/run/current-system/sw" ];
+              serviceConfig = {
+                Type = "simple";
+                ExecStart = "/run/current-system/sw/bin/hermes gateway run";
+                WorkingDirectory = home;
+                Restart = "always";
+                RestartSec = 5;
+                RestartForceExitStatus = 75;
+                SuccessExitStatus = 75;
+                RestartPreventExitStatus = 78;
+                KillMode = "mixed";
+                ExecReload = "/run/current-system/sw/bin/kill -USR1 $MAINPID";
+                TimeoutStopSec = 70;
+                UMask = "0077";
+              };
+            };
+
           # A launcher reads no shell profile, so the desktop app gets the CLI's HERMES_HOME (.zshenv) baked in.
-          environment.systemPackages =
-            lib.optional config.sys.hermes.signal pkgs.signal-cli
-            ++ lib.optional config.sys.hermes.desktop (
-              inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
-                extraEnv.HERMES_HOME = "${config.users.users.${config.sys.user}.home}/.local/share/hermes";
-              }
-            );
+          # signal-cli unconditionally: the personal profile's hermes-signal-cli user
+          # unit (:8081) runs it from /run/current-system/sw.
+          environment.systemPackages = [
+            pkgs.signal-cli
+          ]
+          ++ lib.optional config.sys.hermes.desktop (
+            inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
+              extraEnv.HERMES_HOME = personalHome;
+            }
+          );
+
+          # addToSystemPackages exports HERMES_HOME=/var/lib/hermes/.hermes system-wide
+          # (/etc/set-environment), whose .env this user can't read, so any shell that
+          # skips .zshenv crashed the CLI. The services set their own HERMES_HOME.
+          environment.variables.HERMES_HOME = lib.mkForce personalHome;
 
           sys.adminGroups = [ "hermes" ];
 

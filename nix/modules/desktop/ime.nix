@@ -2,11 +2,9 @@ _: {
   flake.modules.nixos.ime = { pkgs, ... }: {
     environment.sessionVariables = {
       QT_IM_MODULE = "fcitx";
-      INPUT_METHOD = "fcitx";
       XMODIFIERS = "@im=fcitx";
       SDL_IM_MODULE = "fcitx";
       GLFW_IM_MODULE = "ibus";
-      DefaultIMModule = "fcitx";
     };
     i18n.inputMethod = {
       enable = true;

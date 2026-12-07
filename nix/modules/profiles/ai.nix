@@ -4,10 +4,11 @@
   flake.modules.nixos.profile-ai = {
     imports = with config.flake.modules.nixos; [
       claude-code
-      codex
+      #codex
       hermes
-      ollama
+      #ollama
       opencode
+      google-backup # uses the Hermes python + Google token
     ];
   };
 }

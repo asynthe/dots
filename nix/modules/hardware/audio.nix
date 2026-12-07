@@ -13,7 +13,8 @@ _: {
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
+      # jack: pw-jack from pkgs.pipewire.jack instead; jack.enable sets a
+      # global LD_LIBRARY_PATH, deprecated upstream for exactly that.
       wireplumber.enable = true;
     };
   };

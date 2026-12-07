@@ -25,7 +25,6 @@ _: {
           httpx
 
           black
-          ruff
           isort
           mypy
 

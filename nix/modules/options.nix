@@ -21,7 +21,15 @@ _: {
           description = "Extra groups every admin in auth.nix joins; aspects append to it";
         };
 
+        cudaCache = lib.mkEnableOption "the nixos-cuda binary cache; modules building CUDA packages turn it on";
+
         gpu = {
+          nvidia = lib.mkOption {
+            type = lib.types.bool;
+            default = lib.elem "nvidia" config.services.xserver.videoDrivers;
+            defaultText = lib.literalExpression ''lib.elem "nvidia" config.services.xserver.videoDrivers'';
+            description = "Whether the nvidia driver is in use; CUDA apps pick CUDA builds and the nixos-cuda cache from it";
+          };
           intelBusId = lib.mkOption {
             type = lib.types.str;
             default = "";

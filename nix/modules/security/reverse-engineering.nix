@@ -1,31 +1,20 @@
+# Everyday RE/CLI tools, always installed. The heavy kit (ghidra, jadx, imhex, frida, pwn tooling)
+# lives in devShells.re-extra (nix/shells).
 _: {
-  flake.modules.nixos.reverse-engineering = { pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      ghidra
-      imhex
-      radare2
+  flake.modules.nixos.reverse-engineering =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = with pkgs; [
+        radare2
 
-      binwalk
-      capa
-      checksec
-      detect-it-easy
-      flare-floss
-      hexyl
-      upx
-      yara
+        binwalk
+        checksec
+        hexyl
+        upx
+        yara
 
-      gef
-      ltrace
-      rr
-      strace
-      frida-tools
-
-      one_gadget
-      pwntools
-      ropgadget
-
-      apktool
-      jadx
-    ];
-  };
+        ltrace
+        strace
+      ];
+    };
 }

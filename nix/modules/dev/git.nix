@@ -3,6 +3,7 @@ _: {
     environment.systemPackages = with pkgs; [
       git
       git-lfs
+      gh
       bfg-repo-cleaner
       jujutsu
     ];

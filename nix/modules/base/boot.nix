@@ -5,7 +5,7 @@ _: {
     boot.loader.efi.efiSysMountPoint = "/efi";
     boot.loader.efi.canTouchEfiVariables = true;
     boot.loader.systemd-boot.enable = true;
-    boot.loader.systemd-boot.configurationLimit = 4;
+    boot.loader.systemd-boot.configurationLimit = 3;
     boot.loader.timeout = 3;
 
     # Short menu titles, "NixOS Linux (7.3) Gen 12" (notes: nix.md).

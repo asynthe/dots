@@ -3,7 +3,9 @@ _: {
     programs.nh = {
       enable = true;
       clean.enable = true;
-      clean.extraArgs = "--keep-since 4d --keep 3";
+      clean.extraArgs = "--keep 3";
+      # Mornings; the timer is Persistent, so a laptop asleep at 08:00 cleans on wake.
+      clean.dates = "*-*-* 08:00:00";
       flake = config.sys.flake;
     };
   };

@@ -14,7 +14,8 @@
     lanzaboote.url = "github:nix-community/lanzaboote";
     lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
     hermes-agent.url = "github:NousResearch/hermes-agent";
-    nixpkgs-wine.url = "github:nixos/nixpkgs/ad6fe71504ff652bd8b52839de83575d15a02c29";
+    # Fallback for packages that fail to build on unstable (nix/modules/base/stable.nix).
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./nix);

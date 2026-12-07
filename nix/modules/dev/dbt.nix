@@ -2,8 +2,8 @@ _: {
   flake.modules.nixos.dbt =
     { pkgs, ... }:
     let
-      # 3.13: dbt-semantic-interfaces doesn't support 3.14. Relaxed pins are stale bounds.
-      python = pkgs.python313.override {
+      # Relaxed pins are stale upper bounds in dbt's metadata.
+      python = pkgs.python3.override {
         packageOverrides = _: super: {
           dbt-common = super.dbt-common.overridePythonAttrs (o: {
             pythonRelaxDeps = (o.pythonRelaxDeps or [ ]) ++ [ "pathspec" ];

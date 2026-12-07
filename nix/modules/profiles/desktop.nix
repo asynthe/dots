@@ -7,13 +7,14 @@
       hyprglass
       autologin
       quickshell
+      screenrecord
       terminals
       desktop-apps
       firefox
       fonts
       theme
       xdg
-      # ime
+      ime
     ];
   };
 }

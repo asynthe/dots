@@ -6,7 +6,8 @@ _: {
       imv
       mpv
       nemo-with-extensions
-      networkmanagerapplet
+      # no networkmanagerapplet: Wi-Fi is iwd (impala), NetworkManager is off, and its
+      # XDG autostart entry ran a tray applet with nothing to manage.
       pavucontrol
       signal-desktop
       vesktop

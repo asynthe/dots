@@ -10,7 +10,7 @@
       qbittorrent
       irc
       music
-      tectonic
+      #tectonic
       typst
     ];
   };
