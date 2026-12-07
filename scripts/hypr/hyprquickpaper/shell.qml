@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import Qt.labs.folderlistmodel
 import Quickshell.Wayland
 
 PanelWindow {
@@ -32,6 +31,21 @@ PanelWindow {
         Quickshell.execDetached(["bash", Quickshell.shellPath("cache.sh"), Quickshell.shellDir])
     }
 
+    property var files: []
+    readonly property string root: configs.wallpaper_path.replace(/\/+$/, "") + "/"
+
+    function thumbName(rel) {
+        return rel.split("/").join("__") + ".jpg"
+    }
+
+    Process {
+        running: true
+        command: ["bash", Quickshell.shellPath("list.sh"), Quickshell.shellDir]
+        stdout: StdioCollector {
+            onStreamFinished: main.files = text.split("\n").filter(s => s.length > 0)
+        }
+    }
+
     FileView {
         path: Quickshell.shellPath("config.json")
         watchChanges: true
@@ -46,21 +60,12 @@ PanelWindow {
         }
     }
 
-    FolderListModel {
-        id: folderModel
-        folder: configs.wallpaper_path ? "file://" + configs.wallpaper_path : ""
-        showDirs: false
-        nameFilters: ["*.png", "*.jpg", "*.jpeg"]
-        sortField: FolderListModel.Name
-    }
-
     property string currentWallpaper: ""
     property bool queryDone: false
 
     Process {
         running: true
-        command: ["bash", "-c",
-            "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/current-wallpaper\" 2>/dev/null | grep . || awww query"]
+        command: ["bash", Quickshell.shellPath("current.sh")]
 
         stdout: StdioCollector {
             id: currentQuery
@@ -85,7 +90,7 @@ PanelWindow {
         anchors.fill: parent
         focus: true
 
-        model: folderModel.count > 0 ? folderModel.count * main.copies : 0
+        model: main.files.length * main.copies
 
         orientation: ListView.Horizontal
         spacing: main.baseSpacing
@@ -125,7 +130,7 @@ PanelWindow {
         }
 
         function rebase() {
-            const n = folderModel.count
+            const n = main.files.length
             if (n === 0) return
             const middle = n * Math.floor(main.copies / 2)
             const drift = selectedIndex - (middle + selectedIndex % n)
@@ -136,7 +141,7 @@ PanelWindow {
         }
 
         function activateCurrent() {
-            const path = folderModel.get(selectedIndex % folderModel.count, "filePath")
+            const path = main.root + main.files[selectedIndex % main.files.length]
             Quickshell.execDetached(["bash", Quickshell.shellPath("commands.sh"), path])
             fadeOut.start()
         }
@@ -145,9 +150,9 @@ PanelWindow {
         onCountChanged: tryStart()
 
         function tryStart() {
-            if (started || folderModel.count === 0 || !main.queryDone) return
+            if (started || main.files.length === 0 || !main.queryDone) return
             started = true
-            const n = folderModel.count
+            const n = main.files.length
             highlightMoveDuration = 0
             selectedIndex = n * Math.floor(main.copies / 2) + indexOfCurrent()
             settle.tries = 0
@@ -155,12 +160,15 @@ PanelWindow {
         }
 
         function indexOfCurrent() {
-            const n = folderModel.count
+            const n = main.files.length
             const cur = main.currentWallpaper
-            const want = cur.substring(cur.lastIndexOf("/") + 1)
-            if (want !== "") {
+            if (cur !== "") {
                 for (let i = 0; i < n; i++) {
-                    if (folderModel.get(i, "fileName") === want) return i
+                    if (main.root + main.files[i] === cur) return i
+                }
+                const want = cur.substring(cur.lastIndexOf("/") + 1)
+                for (let i = 0; i < n; i++) {
+                    if (main.files[i].substring(main.files[i].lastIndexOf("/") + 1) === want) return i
                 }
             }
             return Math.floor((n - 1) / 2)
@@ -215,8 +223,8 @@ PanelWindow {
             property real scaleFactor: list.scaleAt(index)
 
             readonly property string srcFile:
-                folderModel.count > 0
-                    ? folderModel.get(index % folderModel.count, "fileName")
+                main.files.length > 0
+                    ? main.thumbName(main.files[index % main.files.length])
                     : ""
 
             width: baseWidth * scaleFactor
@@ -249,7 +257,9 @@ PanelWindow {
                     cache: true
                     smooth: true
 
-                    source: "file://" + configs.cache_path + delegateItem.srcFile + ".jpg"
+                    source: delegateItem.srcFile !== ""
+                        ? "file://" + configs.cache_path.replace(/\/+$/, "") + "/" + delegateItem.srcFile
+                        : ""
 
                     sourceSize.height: main.rowHeight * main.zoomScale
 

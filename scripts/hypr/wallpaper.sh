@@ -2,7 +2,7 @@
 set -uo pipefail
 
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/current-wallpaper"
-DEFAULT="$HOME/git/dots/assets/backgrounds/minimal_dark_dots.jpg"
+DEFAULT="${DOTS:-$HOME/git/dots}/assets/backgrounds/minimal_dark_dots.jpg"
 LOCK_BG="${STATE%/*}/lock-wallpaper"
 
 if [[ ${1:-} == --set ]]; then

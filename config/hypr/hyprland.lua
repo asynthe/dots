@@ -1,21 +1,20 @@
 local monitors = require("monitors")
+local dots = os.getenv("DOTS") or ((os.getenv("HOME") or "~") .. "/git/dots")
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("mpd")
-    hl.exec_cmd("[workspace 1 silent] uwsm app -- mullvad-vpn")
-    hl.exec_cmd("monerod --data-dir /home/meow/archive/monero --detach")
-    hl.exec_cmd("[workspace 10 silent] vesktop")
-    hl.exec_cmd("[workspace 1 silent] steam -silent")
-    hl.exec_cmd("[workspace special:copilot silent] hermes-desktop")
+    hl.exec_cmd("uwsm app -- mullvad-vpn") -- lands hidden on special:mullvad; `vpn` in the bar shows it
+    -- Not started at login, to keep boot RAM low (~5 GB together): Steam, Vesktop, monerod
+    -- (open them from the launcher), and Hermes Desktop, which the Copilot key starts on its
+    -- first press (scripts/hypr/copilot-key.sh spawns it when no window exists).
 
-    hl.exec_cmd("systemctl --user enable --now hypridle.service")
     hl.exec_cmd("uwsm app -- awww-daemon")
     hl.exec_cmd("uwsm app -- qs -c bar")
     hl.exec_cmd("uwsm app -- qs -c desktop")
-    hl.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/wallpaper.sh")
-    hl.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/mpvpaper.sh")
-    hl.exec_cmd("uwsm app -- " .. os.getenv("HOME") .. "/git/dots/scripts/hypr/cursor_shake.py")
-    hl.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/focus-fix-daemon.py")
+    hl.exec_cmd(dots .. "/scripts/hypr/wallpaper.sh")
+    hl.exec_cmd(dots .. "/scripts/hypr/mpvpaper.sh")
+    hl.exec_cmd("uwsm app -- " .. dots .. "/scripts/hypr/cursor_shake.py")
+    -- tidal-daemon runs as a systemd user service (boot start): systemctl --user status tidal-daemon
 end)
 
 hl.env("HYPRCURSOR_THEME", "rose-pine-hyprcursor")
@@ -38,7 +37,13 @@ hl.config({
 hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 -- Store hash changes every update, so match the hyprland path loosely.
 hl.permission("(/nix/store/[a-z0-9]+-hyprland-[^/]+/bin|/usr/bin|/usr/local/bin)/(hyprctl|hyprpm)", "plugin", "allow")
-hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
+-- Screen sharing (Teams, Meet, OBS) goes through the portal; on NixOS its binary is the
+-- .xdg-desktop-portal-hyprland-wrapped in libexec, so match that as well.
+hl.permission(
+    "(/nix/store/[a-z0-9]+-xdg-desktop-portal-hyprland-[^/]+/libexec/\\.?xdg-desktop-portal-hyprland(-wrapped)?|/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland)",
+    "screencopy",
+    "allow"
+)
 hl.permission("(/nix/store/[a-z0-9]+-(grim|hyprpicker)-[^/]+/bin|/usr/bin|/usr/local/bin)/(grim|hyprpicker)", "screencopy", "allow")
 
 -- NixOS installs into the system profile, Gentoo into /usr/local/lib.
@@ -105,7 +110,20 @@ if hl.plugin.hyprglass then
         dark = { brightness = 1.08, adaptive_dim = 0.35, contrast = 1.0, saturation = 0.9 },
     })
 
+    -- Fullscreen copilot scratchpad: apple_strong's lens/refraction on a full-screen
+    -- pane shows a warped, readable copy of the windows behind it. Same look and
+    -- brightness, minus the warp and bezel (picked by the hyprglass_preset_scratchpad tag below).
+    hg.preset("scratchpad", {
+        inherits = "apple_strong",
+        refraction_strength = 0,
+        chromatic_aberration = 0,
+        lens_distortion = 0,
+        edge_thickness = 0,
+    })
+
     hg.layer("quickshell:desktop", { exclude = true })
+    hg.layer("quickshell:mullvad-catcher", { exclude = true }) -- invisible click-outside layer, would tint every screen
+    hg.layer("quickshell:books", { exclude = true }) -- opaque fullscreen grid: glass would only cost frames
     hg.layer("selection", { exclude = true })
     hg.layer("hyprpicker", { exclude = true })
 
@@ -123,6 +141,11 @@ if hl.plugin.hyprglass then
     hl.window_rule({ match = { xwayland = true }, tag = "+hyprglass_disabled" })
 
     hl.window_rule({ match = { class = "(?i)^(steam|mullvad.*)$" }, tag = "+hyprglass_disabled" })
+
+    -- codium stays opaque: glass plus working in code does not mix.
+    hl.window_rule({ match = { class = "^codium$" }, tag = "+hyprglass_disabled" })
+
+    hl.window_rule({ match = { class = "^hermes$" }, tag = "+hyprglass_preset_scratchpad" })
 end
 
 hl.config({
@@ -142,7 +165,6 @@ hl.config({
     },
     dwindle = {
         preserve_split = true,
-        special_scale_factor = 0.92,
     },
     master = {
         new_status = "master",
@@ -217,10 +239,17 @@ hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
 -- No float-by-default rule: it segfaults Hyprland with hyprglass loaded (notes: hyprland.md).
 
-hl.window_rule({
-    name = "musicbee-dialogs-float-no-center",
-    match = { class = "^musicbee\\.exe$", title = "^(?!.* - MusicBee$).*$" },
+hl.window_rule({ -- RE2 has no lookahead: float every MusicBee window, then un-float the main one.
+    name = "musicbee-dialogs-float",
+    match = { class = "^musicbee\\.exe$" },
     float = true,
+})
+hl.window_rule({ -- the main window: "MusicBee" when idle, "Artist - Title - MusicBee" while playing.
+    -- Matching only the playing form left it floating at startup, and tiling it by hand
+    -- (ALT SHIFT F) crashed Hyprland 0.57.2 in the dwindle layout.
+    name = "musicbee-main-tiled",
+    match = { class = "^musicbee\\.exe$", title = "^(.+ - )?MusicBee$" },
+    float = false,
 })
 
 hl.on("window.open", function(w)
@@ -236,6 +265,9 @@ hl.window_rule({ match = { float = false, workspace = "f[1]" }, rounding = 0 })
 
 hl.workspace_rule({ workspace = "w[tv1]s[false]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]s[false]", gaps_out = 0, gaps_in = 0 })
+-- Special workspaces float inset, ~92% of DP-2 (3440x1440); replaces dwindle.special_scale_factor.
+-- After the w[tv1]/f[1] rules above, which also match specials and zero the gaps.
+hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 58, right = 138, bottom = 58, left = 138 } })
 hl.window_rule({ match = { float = false, workspace = "w[tv1]s[false]" }, border_size = 0 })
 hl.window_rule({ match = { float = false, workspace = "w[tv1]s[false]" }, rounding = 0 })
 hl.window_rule({ match = { float = false, workspace = "f[1]s[false]" }, border_size = 0 })
@@ -295,11 +327,14 @@ for _, class in ipairs(noDimClasses) do
     hl.window_rule({ match = { class = class }, opacity = "1 override 1 override 1 override" })
 end
 
-hl.window_rule({ name = "codium-glass", match = { class = "^codium$" }, opacity = "0.85 override 0.78 override" })
-
 hl.window_rule({
     name = "steam-games-fullscreen",
     match = { class = "^steam_app_[0-9]+$" },
+    fullscreen = true,
+})
+hl.window_rule({ -- Proton games outside Steam (class steam_proton): match the game window by title
+    name = "proton-games-fullscreen",
+    match = { class = "^steam_proton$", title = "^SP Football Life 2026$" },
     fullscreen = true,
 })
 hl.window_rule({ -- games just appear: Steam games and Wine (class is the exe name)
@@ -314,14 +349,28 @@ hl.window_rule({ -- Nucleus Co-op: override steam-games-fullscreen, its UI break
     float = true,
     center = true,
 })
+hl.window_rule({ -- Gromit-MPX: a clear overlay on every workspace; when not drawing, clicks pass through it
+    name = "gromit-overlay",
+    match = { class = "^[Gg]romit-mpx$", title = "^gromit-mpx$" }, -- not its "What is it?" dialog
+    float = true,
+    pin = true,
+    no_initial_focus = true,
+    no_blur = true,
+    no_shadow = true,
+    border_size = 0,
+    rounding = 0,
+    no_dim = true,
+    no_anim = true,
+})
 hl.window_rule({ -- Steam and Mullvad just appear, no fade
     name = "no-anim-steam-mullvad",
     match = { class = "(?i)^(steam|mullvad.*)$" },
     no_anim = true,
 })
 hl.window_rule({ -- the Steam client (library, friends, dialogs) floats at its own sizes; games above stay fullscreen
+    -- Titled windows only: menus (STORE, LIBRARY...) are untitled class-steam windows and centering moved them.
     name = "steam-client-float",
-    match = { class = "^[Ss]team$" },
+    match = { class = "^[Ss]team$", title = "^.+$" },
     float = true,
     center = true,
 })
@@ -354,6 +403,7 @@ hl.window_rule({ match = { class = "org.pulseaudio.pavucontrol" }, center = true
 hl.window_rule({
     name = "mullvad-bottom-right",
     match = { class = "(?i)^mullvad.*$" },
+    workspace = "special:mullvad silent", -- its own scratchpad: the bar's `vpn` toggles it
     float = true,
     size = "320 568",
     move = "monitor_w-340 monitor_h-588",
@@ -371,11 +421,8 @@ hl.window_rule({
 -- By class: Hermes rewrites its window title to the session name.
 hl.window_rule({ match = { class = "^com.mitchellh.ghostty\\.hermes$" }, move = "90 50" })
 
-hl.on("window.open", function(w)
-    if w ~= nil and w.class == "hermes" then
-        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "toggle", window = "address:" .. w.address }))
-    end
-end)
+-- Hermes Desktop (copilot scratchpad); copilot-key.sh re-pins fullscreen too.
+hl.window_rule({ match = { class = "^hermes$" }, float = false, fullscreen = true })
 
 hl.window_rule({
     match = {
@@ -430,6 +477,16 @@ hl.layer_rule({
     ignore_alpha = 0.5,
 })
 
+hl.layer_rule({ -- books grid: opaque, appears and vanishes at once
+    match = { namespace = "^quickshell:books$" },
+    no_anim = true,
+})
+
+hl.layer_rule({ -- the bar's invisible click-outside layer for Mullvad: nothing to animate
+    match = { namespace = "^quickshell:mullvad-catcher$" },
+    no_anim = true,
+})
+
 hl.layer_rule({
     match = { namespace = "^quickshell:bar$" },
     blur = true,
@@ -480,21 +537,22 @@ local fileManager = (os.getenv("HOME") or "~") .. "/.config/quickshell/desktop/e
 local menu = "fuzzel"
 local iconsToggle = "qs -c desktop ipc call desktop toggle"
 local screenshotsDir = (os.getenv("HOME") or "~") .. "/downloads/screenshots"
-local session = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/session.sh"
-local browser = (os.getenv("HOME") or "~") .. "/git/dots/scripts/firefox/browser.sh"
-local spawnTerminal = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/spawn-terminal.sh"
-local fullWidth = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/full-width.sh"
+local workbench = dots .. "/scripts/hypr/workbench.sh"
+local browser = dots .. "/scripts/firefox/browser.sh"
 
-hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(spawnTerminal))
+hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("pkill pavucontrol || pavucontrol"))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("quickshell kill -c hyprquickpaper || quickshell -c hyprquickpaper"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser .. " -p"))
-local barRecover = (os.getenv("HOME") or "~") .. "/git/dots/scripts/hypr/bar-recover.sh"
+local picker = dots .. "/scripts/hypr/hyprquickpaper/pick.sh"
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(picker .. " image"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(picker .. " video"))
+hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(browser .. " -p")) -- Url: firefox, pick a profile
+local barRecover = dots .. "/scripts/hypr/bar-recover.sh"
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(barRecover))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(iconsToggle))
 hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(session .. " -c"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(workbench)) -- Mode: work / study / book layout on this workspace
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(dots .. "/scripts/hypr/books/open.sh")) -- Read: book covers grid, opens in zathura
 local closeWindowBind = hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
 hl.bind(
     mainMod .. " + SHIFT + O",
@@ -506,22 +564,49 @@ hl.bind(mainMod .. " + SHIFT + Z", monitors.toggle_laptop_screen)
 -- Copilot key: keyd turns it into F13 with Meta+Shift still held (notes: hyprland.md).
 hl.bind(
     "code:191",
-    hl.dsp.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/key-copilot-hermes.sh"),
+    hl.dsp.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh"),
     { ignore_mods = true }
 )
-hl.bind("SUPER + Grave", hl.dsp.exec_cmd(os.getenv("HOME") .. "/git/dots/scripts/hypr/key-copilot-hermes.sh"))
+hl.bind("SUPER + Grave", hl.dsp.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh"))
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region -o " .. screenshotsDir))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m output -o " .. screenshotsDir))
+-- -z freezes the screen at the key press: hover menus and tooltips stay while you select.
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -z -m region -o " .. screenshotsDir))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -z -m output -o " .. screenshotsDir))
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -z -m region -o " .. screenshotsDir))
+hl.bind("SUPER + CTRL + SHIFT + S", hl.dsp.exec_cmd("hyprshot -z -m output -o " .. screenshotsDir))
 
 hl.bind(mainMod .. " + Tab", hl.dsp.window.cycle_next({ repeating = true }))
 hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { repeating = true })
 hl.bind(mainMod .. " + D", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen_state({ internal = 1, client = 2, action = "toggle" }))
+-- The copilot scratchpad (Hermes Desktop) lives on a special workspace and stays real fullscreen.
+local function pinnedFullscreen(w)
+    return w ~= nil and w.class == "hermes"
+end
+local function keepPinned(w)
+    if w.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "disable", window = "address:" .. w.address }))
+    end
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "set", window = "address:" .. w.address }))
+end
+hl.bind(mainMod .. " + F", function()
+    local w = hl.get_active_window()
+    if pinnedFullscreen(w) then
+        keepPinned(w)
+    else
+        -- Real fullscreen: covers the bar, which hides on that monitor until it ends.
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "toggle" }))
+    end
+end)
 hl.bind(mainMod .. " + O", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(fullWidth))
+hl.bind(mainMod .. " + SHIFT + F", function()
+    local w = hl.get_active_window()
+    if pinnedFullscreen(w) then
+        keepPinned(w)
+    else
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    end
+end)
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin())
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
@@ -668,3 +753,12 @@ hl.bind(
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+
+-- Gromit-MPX screen annotation, its usual keys (XWayland can't grab them itself).
+local gromit = dots .. "/scripts/hypr/gromit.sh"
+hl.bind("F9", hl.dsp.exec_cmd(gromit .. " toggle")) -- draw / back to work (starts it)
+hl.bind("SHIFT + F9", hl.dsp.exec_cmd(gromit .. " clear"))
+hl.bind("CTRL + F9", hl.dsp.exec_cmd(gromit .. " visibility"))
+hl.bind("ALT + F9", hl.dsp.exec_cmd(gromit .. " quit"))
+hl.bind("F8", hl.dsp.exec_cmd(gromit .. " undo"))
+hl.bind("SHIFT + F8", hl.dsp.exec_cmd(gromit .. " redo"))

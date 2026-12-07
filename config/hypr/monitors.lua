@@ -109,7 +109,8 @@ local function snapshot_workspaces()
             return
         end
         for _, ws in ipairs(hl.get_workspaces()) do
-            if ws.id >= 1 and ws.monitor then
+            -- ws.id is nil for special (non-numbered) workspaces.
+            if ws.id and ws.id >= 1 and ws.monitor then
                 ws_home[ws.id] = ws.monitor.description
             end
         end
@@ -139,9 +140,7 @@ local function apply_monitors(force_disable_internal)
 
     local ext_desc = detect_external()
     if not ext_desc then
-        if disable then
-            return
-        end
+        disable_internal = false
         hl.monitor({ output = laptop, mode = "1920x1200@60", position = "0x0", scale = "1" })
         return
     end

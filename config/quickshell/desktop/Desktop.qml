@@ -251,7 +251,7 @@ PanelWindow {
             { label: "Open in Terminal",      act: () => Apps.launch([Apps.terminal, "--working-directory=" + dir]) },
             { label: "Open in File Explorer", act: () => Apps.launch([Apps.explorer, dir]) },
             { sep: true },
-            { label: "Personalize", act: () => Apps.run(["quickshell", "-c", "hyprquickpaper"]) },
+            { label: "Personalize", act: () => Apps.run([Quickshell.env("HOME") + "/git/dots/scripts/hypr/hyprquickpaper/pick.sh", "image"]) },
         ];
     }
 

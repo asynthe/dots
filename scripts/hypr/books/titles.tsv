@@ -1,0 +1,15 @@
+# Titles for the books picker, where the PDF's own metadata is missing or wrong.
+# <file name without extension> <TAB> <title> <TAB> <author>
+# Anything not listed here uses the PDF's Title/Author, else the file name.
+blackhatpython2ndedition	Black Hat Python, 2nd Edition	Justin Seitz, Tim Arnold
+devopsforthedesperate	DevOps for the Desperate	Bradley Smith
+hacking_artofexploitation_2ndedition	Hacking: The Art of Exploitation, 2nd Edition	Jon Erickson
+penetrationtesting	Penetration Testing	Georgia Weidman
+writegreatcode_vol1	Write Great Code, Vol. 1: Understanding the Machine	Randall Hyde
+writegreatcode_vol22ndedition	Write Great Code, Vol. 2: Thinking Low-Level, Writing High-Level	Randall Hyde
+writegreatcode_vol3	Write Great Code, Vol. 3: Engineering Software	Randall Hyde
+wiley_osint_deep_dive	Deep Dive: The Real-World Value of OSINT	Rae L. Baker
+how_to_take_smart_notes	How to Take Smart Notes	Sönke Ahrens
+learning_the_vi_and_vim_editors	Learning the vi and Vim Editors	Arnold Robbins, Elbert Hannah
+michael_bazzell_osint_techniques	OSINT Techniques, 11th Edition	Michael Bazzell
+michael_bazzell_extreme_privacy	Extreme Privacy, 5th Edition	Michael Bazzell

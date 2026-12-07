@@ -14,8 +14,9 @@ ShellRoot {
 
     property int    barHeight  : 26
     property bool   atBottom   : false    // false: top edge, menus drop down
-    property string fontFamily : "JetBrainsMono Nerd Font"
-    property int    fontSize   : 14
+    property string fontFamily : "IosevkaTerm Nerd Font"
+    property int    fontWeight : Font.Bold
+    property int    fontSize   : 15
     property int    sideMargin : 14
 
     property color bg     : "#ff000000"   // true OLED black, fully opaque
@@ -46,6 +47,32 @@ ShellRoot {
     property bool  hideOnFullscreen: true
     property bool  hideOnGame: true
     property bool  gameRunning: false
+    // Monitors showing a fullscreen window (mode 2: any app's fullscreen, and ALT+F); the bar hides there.
+    property var   fsMonitors: []
+
+    Process {
+        id: fsProbe
+        command: [Qt.resolvedUrl("fullscreen-monitors.sh").toString().replace("file://", "")]
+        stdout: StdioCollector {
+            onStreamFinished: root.fsMonitors = text.split("\n").filter(s => s.length > 0)
+        }
+    }
+
+    Timer {
+        id: fsDebounce
+        interval: 120
+        onTriggered: if (!fsProbe.running) fsProbe.running = true; else restart()
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            const n = event.name;
+            if (n.indexOf("fullscreen") !== -1 || n.indexOf("workspace") !== -1 || n.indexOf("special") !== -1
+                    || n.indexOf("window") !== -1 || n === "focusedmon")
+                fsDebounce.restart();
+        }
+    }
 
     Process {
         id: gameProbe
@@ -60,18 +87,23 @@ ShellRoot {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: if (!gameProbe.running) gameProbe.running = true
+        onTriggered: {
+            if (!gameProbe.running) gameProbe.running = true;
+            if (!fsProbe.running) fsProbe.running = true;
+        }
     }
 
     property bool hidden    : false
-    property bool menuOpen  : false   // the name menu, left
-    property bool ipMenuOpen: false   // the address menu, right
+    property bool ipMenuOpen: false   // the address menu, opened from the IP
+    property real ipMenuX   : -1      // x of the clicked IP's centre on its screen; -1: not from a click
 
     property int    bars : -1
     property int    rssi : 0
     property string ip   : "..."
     property string flag : ""
     property string label: ""
+    // First line of `mullvad status`: Connected, Connecting, Disconnected, Blocked...; "" if no Mullvad.
+    property string vpnState: ""
 
     readonly property bool online: ip !== "offline" && ip !== "..."
 
@@ -85,34 +117,6 @@ ShellRoot {
 
     function isInternal(screen) {
         return /^(eDP|LVDS|DSI)/i.test(screen.name);
-    }
-
-    FileView {
-        id: hostFile
-        path: "/proc/sys/kernel/hostname"
-        blockLoading: true
-    }
-    readonly property string host: hostFile.text().trim() || "?"
-
-    FileView {
-        id: kernelFile
-        path: "/proc/sys/kernel/osrelease"
-        blockLoading: true
-    }
-    readonly property string kernel: kernelFile.text().trim() || "?"
-
-    // Dropdown content: raw `fastfetch --pipe` output (ascii logo + system
-    // info in one block), fetched lazily when the menu opens.
-    property string fastfetchOutput: "loading\u2026"
-
-    Process {
-        id: fastfetchProbe
-        // No --logo flag: fastfetch auto-detects the running distro (NixOS,
-        // Gentoo, whatever) instead of hardcoding one.
-        command: ["fastfetch", "--pipe"]
-        stdout: StdioCollector {
-            onStreamFinished: root.fastfetchOutput = text.replace(/\n+$/, "")
-        }
     }
 
     property int    latency: -1
@@ -162,7 +166,109 @@ ShellRoot {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: if (!netProbe.running) netProbe.running = true
+        onTriggered: {
+            if (!netProbe.running) netProbe.running = true;
+            if (!vpnProbe.running) vpnProbe.running = true;
+            if (!lockProbe.running) lockProbe.running = true;
+            // Dragging a floating window sends no event: catch up on where it went.
+            if (root.mullvadRect !== null) root.probeMullvad();
+        }
+    }
+
+    Process {
+        id: vpnProbe
+        command: ["mullvad", "status"]
+
+        stdout: StdioCollector {
+            onStreamFinished: root.vpnState = text.split("\n")[0].trim()
+        }
+        onExited: (code) => { if (code !== 0) root.vpnState = ""; }
+    }
+
+    // Lock icon (right end): click locks now, right-click opens a menu that pauses or resumes
+    // the automatic idle lock. The state is a flag kept by the script, so it survives a bar
+    // reload and a toggle from the terminal shows up at the next poll.
+    readonly property string autolockScript:
+        (Quickshell.env("DOTS") || (Quickshell.env("HOME") + "/git/dots")) + "/scripts/hypr/autolock.sh"
+    property bool autoLock   : true
+    property bool lockMenuOpen: false
+    property real lockMenuX  : -1      // x of the lock icon's centre on its screen
+
+    Process {
+        id: lockProbe
+        running: true
+        command: [root.autolockScript, "status"]
+        stdout: StdioCollector {
+            onStreamFinished: root.autoLock = text.trim() !== "off"
+        }
+    }
+
+    Process {
+        id: lockToggle
+        onExited: if (!lockProbe.running) lockProbe.running = true
+    }
+
+    function setAutoLock(on) {
+        root.autoLock = on; // at once; lockProbe confirms after the script ran
+        lockToggle.command = [root.autolockScript, on ? "on" : "off"];
+        lockToggle.running = true;
+    }
+
+    onLockMenuOpenChanged: if (lockMenuOpen) ipMenuOpen = false
+
+    // The Mullvad window while it's in view: { mon, x, y, w, h } (see mullvad-window.sh), else null.
+    // Non-null raises the click-outside catcher below.
+    property var mullvadRect: null
+
+    function probeMullvad() { mullvadSettle.restart(); }
+
+    // Hide it again, the same toggle the `vpn` label runs.
+    function hideMullvad() {
+        root.mullvadRect = null;
+        Quickshell.execDetached([Qt.resolvedUrl("mullvad-gui.sh").toString().replace("file://", "")]);
+    }
+
+    Process {
+        id: mullvadProbe
+        command: [Qt.resolvedUrl("mullvad-window.sh").toString().replace("file://", "")]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const f = text.trim().split(" ");
+                root.mullvadRect = f.length === 5
+                    ? { mon: f[0], x: +f[1], y: +f[2], w: +f[3], h: +f[4] }
+                    : null;
+            }
+        }
+    }
+
+    // mullvad-gui.sh moves the window to a workspace, then to x/y, then focuses it: let the
+    // burst of events settle before reading where it ended up. A probe still running
+    // would report the old spot, so wait for it.
+    Timer {
+        id: mullvadSettle
+        interval: 150
+        onTriggered: {
+            if (mullvadProbe.running) restart();
+            else mullvadProbe.running = true;
+        }
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            switch (event.name) {
+            case "openwindow":
+            case "closewindow":
+            case "movewindowv2":
+            case "activewindowv2":
+            case "workspacev2":
+            case "focusedmonv2":
+            case "activespecialv2":
+            case "changefloatingmode":
+                root.probeMullvad();
+            }
+        }
     }
 
     Process {
@@ -205,50 +311,35 @@ ShellRoot {
         }
     }
 
-    onMenuOpenChanged: {
-        if (!menuOpen)
-            return;
-        ipMenuOpen = false;
-        if (!fastfetchProbe.running)
-            fastfetchProbe.running = true;
-    }
-
     onIpMenuOpenChanged: {
         if (!ipMenuOpen)
             return;
-        menuOpen = false;
+        lockMenuOpen = false;
         if (!addrProbe.running) addrProbe.running = true;
         if (!latProbe.running)  latProbe.running  = true;
     }
 
-    readonly property var menuActions: [
-        { label: "Reload bar", act: function() { Quickshell.reload(true); } },
-        { label: "Log Out\u2026", act: function() { Hyprland.dispatch("hl.dsp.exit()"); } },
-    ]
-
     IpcHandler {
         target: "bar"
 
-        function toggle(): void { root.hidden = !root.hidden; root.menuOpen = false; root.ipMenuOpen = false; }
+        function toggle(): void { root.hidden = !root.hidden; root.ipMenuOpen = false; }
         function unhide(): void { root.hidden = false; }
-        function hide(): void   { root.hidden = true; root.menuOpen = false; root.ipMenuOpen = false; }
+        function hide(): void   { root.hidden = true; root.ipMenuOpen = false; }
+        function isHidden(): bool { return root.hidden; }
         function poll(): void   { if (!netProbe.running) netProbe.running = true; }
         function flashDots(): void { root.dotsFlashGen++; }
-        function menu(): void {
-            if (!root.menuOpen)
-                root.menuScreen = Hyprland.focusedMonitor?.name ?? "";
-            root.menuOpen = !root.menuOpen;
-        }
         function addresses(): void {
-            if (!root.ipMenuOpen)
+            if (!root.ipMenuOpen) {
                 root.menuScreen = Hyprland.focusedMonitor?.name ?? "";
+                root.ipMenuX = -1;
+            }
             root.ipMenuOpen = !root.ipMenuOpen;
         }
         function state(): string {
             return root.bars + " bars  " + root.rssi + " dBm  "
                  + root.ip + "  " + root.flag + "  " + root.label
                  + "  | lat=" + root.latency + "ms"
-                 + "  menu=" + root.menuOpen + " ipmenu=" + root.ipMenuOpen
+                 + "  ipmenu=" + root.ipMenuOpen
                  + " on '" + root.menuScreen + "'"
                  + "  bat=" + (root.batPresent
                         ? root.batPct + "%" + (root.batOnAc ? " ac" : "")
@@ -268,8 +359,7 @@ ShellRoot {
             required property var modelData
 
             readonly property var  hlMonitor: Hyprland.monitorFor(modelData)
-            readonly property bool covered  : (root.hideOnFullscreen
-                && (hlMonitor?.activeWorkspace?.hasFullscreen ?? false))
+            readonly property bool covered  : (root.hideOnFullscreen && root.fsMonitors.indexOf(modelData.name) !== -1)
                 || (root.hideOnGame && root.gameRunning)
             readonly property bool shown    : !root.hidden && !covered
 
@@ -325,43 +415,13 @@ ShellRoot {
                 height: root.barHeight
                 color: root.bg
 
-                Rectangle {
-                    id: nameButton
-
-                    anchors {
-                        left: parent.left
-                        leftMargin: root.sideMargin - 6
-                        verticalCenter: parent.verticalCenter
-                    }
-                    width: nameText.implicitWidth + 12
-                    height: root.barHeight - 6
-                    color: "transparent"
-
-                    Text {
-                        id: nameText
-                        anchors.centerIn: parent
-                        text: (Quickshell.env("USER") || "user") + "@" + root.host
-                        color: root.white
-                        font.family: root.fontFamily
-                        font.pixelSize: root.fontSize
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.menuScreen = strip.modelData.name;
-                            root.menuOpen = !root.menuOpen;
-                        }
-                    }
-                }
-
+                // The address menu opens from the IP on the right (and `qs ipc call bar addresses`).
                 Item {
                     id: wsDotsHitbox
 
                     anchors {
-                        left: nameButton.right
-                        leftMargin: 12
+                        left: parent.left
+                        leftMargin: root.sideMargin
                         verticalCenter: parent.verticalCenter
                     }
                     width: wsDots.implicitWidth
@@ -445,16 +505,7 @@ ShellRoot {
                         text: root.label
                         color: root.fgDim
                         font.family: root.fontFamily
-                        font.pixelSize: root.fontSize
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.flag === "vpn"
-                        text: "vpn"
-                        color: root.accent
-                        opacity: 0.7
-                        font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize
                     }
 
@@ -501,6 +552,7 @@ ShellRoot {
                                 text: root.ip
                                 color: root.online ? root.white : root.crit
                                 font.family: root.fontFamily
+                                font.weight: root.fontWeight
                                 font.pixelSize: root.fontSize
                             }
                         }
@@ -510,7 +562,48 @@ ShellRoot {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.menuScreen = strip.modelData.name;
-                                root.menuOpen = !root.menuOpen;
+                                // Centre of this button on its screen: the popup drops right under it.
+                                root.ipMenuX = ipButton.mapToItem(null, ipButton.width / 2, 0).x;
+                                root.ipMenuOpen = !root.ipMenuOpen;
+                            }
+                        }
+                    }
+
+                    // Right of the IP: Mullvad's state. Green closed lock connected, dim while
+                    // switching, red open lock when down. Click: the Mullvad window, shown
+                    // just under (or above, with the bar at the bottom) this label.
+                    Text {
+                        id: vpnLabel
+
+                        readonly property bool up: root.vpnState === "Connected"
+                        readonly property bool busy: root.vpnState.endsWith("onnecting")
+                        // Nerd Font md-lock / md-lock_clock / md-lock_open_variant
+                        readonly property string icon: String.fromCodePoint(up ? 0xF033E : (busy ? 0xF097F : 0xF0FC6))
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.vpnState !== ""
+                        text: icon + " vpn"
+                        color: up ? root.accent : (busy ? root.fgDim : root.crit)
+                        opacity: up ? 0.7 : 1.0
+                        font.family: root.fontFamily
+                        font.weight: root.fontWeight
+                        font.pixelSize: root.fontSize
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const scr = strip.modelData;
+                                const p = vpnLabel.mapToItem(null, vpnLabel.width / 2, 0);
+                                const edge = scr.y + (root.atBottom ? scr.height - root.barHeight : root.barHeight);
+                                Quickshell.execDetached([
+                                    Qt.resolvedUrl("mullvad-gui.sh").toString().replace("file://", ""),
+                                    scr.name,
+                                    String(Math.round(scr.x + p.x)),
+                                    String(Math.round(edge)),
+                                    root.atBottom ? "bottom" : "top"
+                                ]);
                             }
                         }
                     }
@@ -633,6 +726,7 @@ ShellRoot {
                             text: root.batPct + "%"
                             color: root.batColor
                             font.family: root.fontFamily
+                            font.weight: root.fontWeight
                             font.pixelSize: root.fontSize
 
                             Behavior on color {
@@ -659,133 +753,45 @@ ShellRoot {
                         text: Qt.formatDateTime(sysClock.date, "HH:mm")
                         color: root.fg
                         font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize
                     }
-                }
-            }
-        }
-    }
 
-    // Dropdown popups live in their own top-level windows, not inside the
-    // always-visible bar strip above. This means opening one never resizes
-    // the bar's own surface — no resize/repaint flash on the bar itself.
-    // Outside-click-to-close relies on HyprlandFocusGrab noticing focus
-    // move to a different window (clicking the toggle button again, which
-    // lives on the bar's own window, closes it via its own onClicked).
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1
+                        height: root.fontSize
+                        color: root.fgFaint
+                    }
 
-    PanelWindow {
-        id: menuPopup
+                    // Click: lock now. Right-click: pause/resume the automatic lock.
+                    // Closed lock = automatic lock on; open lock (yellow) = paused.
+                    Text {
+                        id: lockIcon
 
-        readonly property var targetScreen:
-            Quickshell.screens.find(s => s.name === root.menuScreen) ?? null
+                        anchors.verticalCenter: parent.verticalCenter
+                        // Nerd Font md-lock / md-lock_open_variant
+                        text: String.fromCodePoint(root.autoLock ? 0xF033E : 0xF0FC6)
+                        color: lockArea.containsMouse ? root.white : (root.autoLock ? root.fg : root.warn)
+                        font.family: root.fontFamily
+                        font.weight: root.fontWeight
+                        font.pixelSize: root.fontSize
 
-        screen: targetScreen
-        visible: root.menuOpen && targetScreen !== null
-        color: "transparent"
-
-        implicitWidth: menuBox.width + 4
-        implicitHeight: menuBox.height + 4
-
-        anchors { left: true; top: !root.atBottom; bottom: root.atBottom }
-        margins {
-            left: root.sideMargin - 6
-            // top/bottom margin is 0: the bar's own exclusiveZone already
-            // reserves barHeight px on its edge, and Hyprland auto-offsets
-            // anchored-top/bottom layers past that reserved zone. Adding
-            // barHeight here again double-counts it.
-        }
-
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "quickshell:bar"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-        exclusiveZone: 0
-
-        HyprlandFocusGrab {
-            active: menuPopup.visible
-            windows: [menuPopup]
-            onCleared: root.menuOpen = false
-        }
-
-        Rectangle {
-            x: 4; y: 4
-            width: menuBox.width
-            height: menuBox.height
-            color: "#000000"
-            opacity: 0.55
-        }
-
-        Rectangle {
-            id: menuBox
-
-            width: Math.max(fastfetchText.implicitWidth + 24, 260)
-            height: menuColumn.implicitHeight + 12
-            color: root.menuBg
-            border.width: 0
-            radius: 0
-
-            Column {
-                id: menuColumn
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    topMargin: 6
-                }
-
-                Text {
-                    id: fastfetchText
-                    x: 12
-                    text: root.fastfetchOutput
-                    color: root.fg
-                    font.family: "monospace"
-                    font.pixelSize: root.fontSize - 2
-                    lineHeight: 1.1
-                    textFormat: Text.PlainText
-                    wrapMode: Text.NoWrap
-                }
-
-                Item {
-                    width: parent.width
-                    height: 24
-
-                    Row {
-                        anchors {
-                            right: parent.right
-                            rightMargin: 12
-                            verticalCenter: parent.verticalCenter
-                        }
-                        spacing: 4
-
-                        Repeater {
-                            model: root.menuActions
-
-                            Rectangle {
-                                required property var modelData
-
-                                width: actLabel.implicitWidth + 16
-                                height: 20
-                                color: "transparent"
-
-                                Text {
-                                    id: actLabel
-                                    anchors.centerIn: parent
-                                    text: modelData.label
-                                    color: actHover.containsMouse
-                                         ? root.accent : root.fgDim
-                                    font.family: root.fontFamily
-                                    font.pixelSize: root.fontSize - 2
-                                }
-
-                                MouseArea {
-                                    id: actHover
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.menuOpen = false;
-                                        if (modelData.act)
-                                            modelData.act();
-                                    }
+                        MouseArea {
+                            id: lockArea
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton) {
+                                    root.menuScreen = strip.modelData.name;
+                                    root.lockMenuX = lockIcon.mapToItem(null, lockIcon.width / 2, 0).x;
+                                    root.lockMenuOpen = !root.lockMenuOpen;
+                                } else {
+                                    root.lockMenuOpen = false;
+                                    Quickshell.execDetached([root.autolockScript, "lock"]);
                                 }
                             }
                         }
@@ -794,6 +800,13 @@ ShellRoot {
             }
         }
     }
+
+    // The address dropdown lives in its own top-level window, not inside the
+    // always-visible bar strip above. This means opening it never resizes
+    // the bar's own surface — no resize/repaint flash on the bar itself.
+    // Outside-click-to-close relies on HyprlandFocusGrab noticing focus
+    // move to a different window (clicking the toggle button again, which
+    // lives on the bar's own window, closes it via its own onClicked).
 
     PanelWindow {
         id: ipMenuPopup
@@ -808,9 +821,16 @@ ShellRoot {
         implicitWidth: ipMenuBox.width + 4
         implicitHeight: ipMenuBox.height + 4
 
-        anchors { right: true; top: !root.atBottom; bottom: root.atBottom }
+        // Centred under the IP that was clicked, kept inside the screen. Opened over IPC
+        // (no click, ipMenuX < 0): at the right edge, where the IP sits.
+        readonly property real edgeGap: root.sideMargin - 6
+        readonly property real screenW: targetScreen ? targetScreen.width : 0
+        anchors { left: true; top: !root.atBottom; bottom: root.atBottom }
         margins {
-            right: root.sideMargin - 6
+            left: root.ipMenuX < 0
+                ? Math.max(edgeGap, screenW - implicitWidth - edgeGap)
+                : Math.max(edgeGap, Math.min(root.ipMenuX - ipMenuBox.width / 2,
+                                             screenW - implicitWidth - edgeGap))
         }
 
         WlrLayershell.layer: WlrLayer.Top
@@ -855,6 +875,7 @@ ShellRoot {
                     text: "Addresses"
                     color: root.linkColor
                     font.family: root.fontFamily
+                    font.weight: root.fontWeight
                     font.pixelSize: root.fontSize
                     font.bold: true
                     bottomPadding: 5
@@ -881,6 +902,7 @@ ShellRoot {
                                 text: modelData.dev
                                 color: addrHover.containsMouse ? root.linkColor : root.fgDim
                                 font.family: root.fontFamily
+                                font.weight: root.fontWeight
                                 font.pixelSize: root.fontSize - 1
                             }
 
@@ -893,6 +915,7 @@ ShellRoot {
                                 text: modelData.addr
                                 color: addrHover.containsMouse ? root.linkColor : root.white
                                 font.family: root.fontFamily
+                                font.weight: root.fontWeight
                                 font.pixelSize: root.fontSize
                             }
 
@@ -905,6 +928,7 @@ ShellRoot {
                                 text: modelData.tag
                                 color: modelData.tag === "default" ? root.accent : root.fgFaint
                                 font.family: root.fontFamily
+                                font.weight: root.fontWeight
                                 font.pixelSize: root.fontSize - 3
                             }
 
@@ -931,6 +955,7 @@ ShellRoot {
                         text: "signal"
                         color: root.fgDim
                         font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize - 1
                     }
                     Text {
@@ -938,6 +963,7 @@ ShellRoot {
                         text: root.bars < 0 ? "wired" : root.rssi + " dBm"
                         color: root.linkColor
                         font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize
                     }
                 }
@@ -951,6 +977,7 @@ ShellRoot {
                         text: "latency"
                         color: root.fgDim
                         font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize - 1
                     }
                     Text {
@@ -960,6 +987,7 @@ ShellRoot {
                              : (root.latency > root.latBad ? root.crit
                              : (root.latency > root.latOk ? root.warn : root.accent))
                         font.family: root.fontFamily
+                        font.weight: root.fontWeight
                         font.pixelSize: root.fontSize
                     }
                 }
@@ -968,4 +996,125 @@ ShellRoot {
     }
 
     property string menuScreen: ""
+
+    // Right-click menu of the lock icon: one item that pauses or resumes the automatic lock.
+    PanelWindow {
+        id: lockMenuPopup
+
+        readonly property var targetScreen:
+            Quickshell.screens.find(s => s.name === root.menuScreen) ?? null
+
+        screen: targetScreen
+        visible: root.lockMenuOpen && targetScreen !== null
+        color: "transparent"
+
+        implicitWidth: lockMenuBox.width + 4
+        implicitHeight: lockMenuBox.height + 4
+
+        // Under the icon, kept inside the screen (the icon sits at the right edge).
+        readonly property real edgeGap: root.sideMargin - 6
+        readonly property real screenW: targetScreen ? targetScreen.width : 0
+        anchors { left: true; top: !root.atBottom; bottom: root.atBottom }
+        margins {
+            left: Math.max(edgeGap, Math.min(root.lockMenuX - lockMenuBox.width / 2,
+                                             screenW - implicitWidth - edgeGap))
+        }
+
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.namespace: "quickshell:bar"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        exclusiveZone: 0
+
+        HyprlandFocusGrab {
+            active: lockMenuPopup.visible
+            windows: [lockMenuPopup]
+            onCleared: root.lockMenuOpen = false
+        }
+
+        Rectangle {
+            x: 4; y: 4
+            width: lockMenuBox.width
+            height: lockMenuBox.height
+            color: "#000000"
+            opacity: 0.55
+        }
+
+        Rectangle {
+            id: lockMenuBox
+
+            width: lockItem.implicitWidth + 24
+            height: 34
+            color: root.menuBg
+
+            Text {
+                id: lockItem
+                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                text: root.autoLock ? "Disable automatic screen locking"
+                                    : "Enable automatic screen locking"
+                color: lockItemArea.containsMouse ? root.accent : root.fg
+                font.family: root.fontFamily
+                font.weight: root.fontWeight
+                font.pixelSize: root.fontSize - 1
+            }
+
+            MouseArea {
+                id: lockItemArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.setAutoLock(!root.autoLock);
+                    root.lockMenuOpen = false;
+                }
+            }
+        }
+    }
+
+    // Click outside Mullvad to hide it, like a dropdown. Hyprland reports no clicks on
+    // other clients, and HyprlandFocusGrab only takes Quickshell's own windows, so while
+    // the window is in view every screen gets an invisible layer with a hole cut over
+    // it. Exclusive zone 0 keeps the layer out of the bar's reserved strip, so the bar
+    // (and the `vpn` toggle) still takes its own clicks.
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: catcher
+
+            required property var modelData
+
+            readonly property var  r   : root.mullvadRect
+            readonly property bool here: r !== null && r.mon === modelData.name
+
+            screen: modelData
+            visible: r !== null
+            color: "transparent"
+
+            anchors { left: true; right: true; top: true; bottom: true }
+            exclusiveZone: 0
+
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.namespace: "quickshell:mullvad-catcher"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            mask: Region {
+                item: catchArea
+
+                Region {
+                    intersection: Intersection.Subtract
+                    x: catcher.here ? catcher.r.x : 0
+                    y: catcher.here ? catcher.r.y : 0
+                    width: catcher.here ? catcher.r.w : 0
+                    height: catcher.here ? catcher.r.h : 0
+                }
+            }
+
+            MouseArea {
+                id: catchArea
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: root.hideMullvad()
+            }
+        }
+    }
 }
