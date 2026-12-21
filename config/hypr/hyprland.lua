@@ -4,15 +4,15 @@ local dots = os.getenv("DOTS") or ((os.getenv("HOME") or "~") .. "/git/dots")
 hl.on("hyprland.start", function()
     hl.exec_cmd("mpd")
     hl.exec_cmd("uwsm app -- mullvad-vpn") -- lands hidden on special:mullvad; `vpn` in the bar shows it
-    -- Not started at login, to keep boot RAM low (~5 GB together): Steam, Vesktop, monerod
-    -- (open them from the launcher), and Hermes Desktop, which the Copilot key starts on its
-    -- first press (scripts/hypr/copilot-key.sh spawns it when no window exists).
+    -- Not started at login, to keep boot RAM low: Steam, Vesktop, monerod (open them from
+    -- the launcher).
+    -- Hermes Desktop starts hidden on special:copilot; the Copilot key / SUPER+` shows it.
+    hl.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh --spawn")
 
     hl.exec_cmd("uwsm app -- awww-daemon")
     hl.exec_cmd("uwsm app -- qs -c bar")
     hl.exec_cmd("uwsm app -- qs -c desktop")
     hl.exec_cmd(dots .. "/scripts/hypr/wallpaper.sh")
-    hl.exec_cmd(dots .. "/scripts/hypr/mpvpaper.sh")
     hl.exec_cmd("uwsm app -- " .. dots .. "/scripts/hypr/cursor_shake.py")
     -- tidal-daemon runs as a systemd user service (boot start): systemctl --user status tidal-daemon
 end)
@@ -545,7 +545,6 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("pkill pavucontrol || pavucontrol"))
 local picker = dots .. "/scripts/hypr/hyprquickpaper/pick.sh"
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(picker .. " image"))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(picker .. " video"))
 hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(browser .. " -p")) -- Url: firefox, pick a profile
 local barRecover = dots .. "/scripts/hypr/bar-recover.sh"
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(barRecover))

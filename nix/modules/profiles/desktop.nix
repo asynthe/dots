@@ -5,6 +5,7 @@
     imports = with config.flake.modules.nixos; [
       hyprland
       hyprglass
+      scroll
       autologin
       quickshell
       screenrecord

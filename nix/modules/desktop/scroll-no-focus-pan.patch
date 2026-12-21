@@ -1,0 +1,12 @@
+--- a/sway/tree/layout.c
++++ b/sway/tree/layout.c
+@@ -5259,6 +5259,9 @@
+ 		layout_pan(workspace, -workspace->pan.x, -workspace->pan.y);
+ 		return;
+ 	}
++	// dots: focusing a floating window (a click, a jump) never pans the
++	// viewport: floating windows move only when they are dragged
++	return;
+ 	if (!layout_container_pans(container) ||
+ 			container_toplevel_ancestor(container)->dragging) {
+ 		// Panning does not move it (full screen, sticky, scratchpad), or it

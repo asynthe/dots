@@ -1,0 +1,319 @@
+# vim: ft=swayconfig
+#
+# Default config for scroll
+#
+# Copy this to ~/.config/scroll/config and edit it to your liking.
+#
+# Read `man 5 scroll` for a complete reference.
+
+# --- dots ---------------------------------------------------------------------------
+# The stock config's settings, with its keybindings replaced by the Hyprland ones
+# (config/hypr/hyprland.lua) on ALT. Other changes are marked "dots:".
+# NixOS session setup (/etc/scroll/config.d/nixos.conf): exports the session vars to
+# systemd and starts scroll-session.target. The stock file has this commented out.
+include /etc/scroll/config.d/*
+# Tells uwsm (`wm-scroll`) the compositor is up; harmless outside uwsm.
+exec uwsm finalize SCROLLSOCK SWAYSOCK I3SOCK
+# dots: the wallpaper, as in Hyprland: awww's daemon, then the last one picked
+# (scripts/hypr/wallpaper.sh waits for the daemon).
+exec uwsm app -- awww-daemon
+exec ~/git/dots/scripts/hypr/wallpaper.sh
+# ------------------------------------------------------------------------------------
+
+### Variables
+#
+# dots: ALT as in Hyprland; Super for the few Super keys there.
+set $mod Mod1
+set $super Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+set $dots ~/git/dots
+set $term ghostty
+set $menu fuzzel
+set $shots ~/downloads/screenshots
+
+### Output configuration
+#
+# Default wallpaper (more resolutions are available in /run/current-system/sw/share/backgrounds/scroll/)
+# output * bg /run/current-system/sw/share/backgrounds/scroll/Sway_Wallpaper_Blue_1920x1080.png fill
+#
+# Example configuration:
+#
+#   output HDMI-A-1 resolution 1920x1080 position 1920,0
+#
+# You can get the names of your outputs by running: scrollmsg -t get_outputs
+#
+# An output can be split into virtual outputs, each with its own workspaces:
+#
+#   virtual_output HDMI-A-1 split right 0.5 10
+
+### Idle configuration
+#
+# Example configuration:
+#
+# exec swayidle -w \
+#          timeout 300 'swaylock -f -c 000000' \
+#          timeout 600 'scrollmsg "output * power off"' resume 'scrollmsg "output * power on"' \
+#          before-sleep 'swaylock -f -c 000000'
+#
+# This will lock your screen after 300 seconds of inactivity, then turn off
+# your displays after another 300 seconds, and turn your screens back on when
+# resumed. It will also lock your screen before your computer goes to sleep.
+
+### Input configuration
+#
+# Example configuration:
+#
+#   input type:touchpad {
+#       dwt enabled
+#       tap enabled
+#       natural_scroll enabled
+#       middle_emulation enabled
+#   }
+#
+#   input type:keyboard {
+#       xkb_layout "eu"
+#   }
+#
+# You can also configure each device individually.
+# Read `man 5 scroll-input` for more information about this section.
+
+### Windows defaults
+#default_border csd
+default_border pixel 2
+# dots: floating windows too (their default is `normal`: a title bar).
+default_floating_border pixel 2
+gaps inner 4
+gaps outer 20
+client.focused #15439e #4b4b4b #e0e0e0 #2e9ef4 #15439e
+client.focused_inactive #595959 #3b3b3b #e0e0e0 #2e9ef4 #595959
+client.unfocused #595959 #1b1b1b #e0e0e0 #2e9ef4 #595959
+
+# titlebar_border_radius 8
+# default_decoration border_radius 0 shadow false shadow_dynamic false shadow_size 40 shadow_blur 30 shadow_offset 40 40 shadow_color #00000070 dim false dim_color #00000040
+
+
+# Idle inhibit for fullscreen windows
+for_window [all] inhibit_idle fullscreen
+
+# dots: everything floats. New workspaces start in floating mode (an infinite canvas:
+# windows go anywhere, Super+Tab zooms out to see them all); Super+Shift+F tiles one.
+layout_default_mode floating
+# Click to focus: hovering never focuses a window, so the view never moves under the mouse.
+focus_follows_mouse no
+# Dragging into the screen edge does not pan the canvas: the view stays where you put it.
+infinite_speed_scale 0
+
+# dots: the size new windows open at, centred (otherwise apps open almost screen-sized).
+# Only applies when a window opens; resize it afterwards with ALT + right drag.
+# Match by app_id (Wayland) or class (XWayland/Wine): `scrollmsg -t get_tree | grep app_id`.
+# (Not Firefox's picture-in-picture: that keeps its own small size, pinned below.)
+for_window [app_id="^(firefox|chromium|brave)" title="^(?!Picture-in-Picture$)"] resize set 1600 1000, move position center
+# Firefox draws its own border and shadow (csd), and scroll paints that shadow margin with
+# stale slivers of other windows: a flickering strip on its edge. A normal border fixes it.
+for_window [app_id="^firefox"] border pixel 2
+# Firefox's picture-in-picture video is always pinned (sticky): stuck to the screen, off
+# the canvas, so it stays put on every workspace while you pan or zoom. ALT+Shift+P unpins.
+for_window [app_id="^firefox" title="^Picture-in-Picture$"] sticky enable
+# Wine has no tray to put MusicBee's icon in, so it opens one as a small white window
+# (explorer.exe). Keep it in the scratchpad, out of sight: when MusicBee hides in the tray,
+# ALT+S shows the box and clicking the icon brings MusicBee back. (Closing it, as hyprland.lua
+# does, leaves a MusicBee hidden in the tray with no way back.)
+for_window [class="^explorer\.exe$"] move scratchpad
+for_window [app_id="^(com.mitchellh.ghostty|kitty)$"] resize set 1360 825, move position center
+for_window [app_id="^org.pulseaudio.pavucontrol$"] resize set 1360 825, move position center
+for_window [app_id="^nemo$"] resize set 1100 680, move position center
+
+# Layout settings
+layout_default_width 0.5
+layout_default_height 1.0
+layout_widths [0.33333333 0.5 0.666666667 1.0]
+layout_heights [0.33333333 0.5 0.666666667 1.0]
+
+# These are the default values for some useful scroll options, consult
+# `man 5 scroll` and change them to your preference
+
+# align_reset_auto yes
+# cursor_shake_magnify false
+# cycle_size_wrap false
+# fullscreen_movefocus true nofollow
+# fullscreen_on_request default
+# maximize_if_single false
+# center_horizontal_if_fits true
+# center_vertical_if_fits true
+# workspace_next_on_output_create_empty true
+# workspace_switch_wrapping true
+# xwayland_output_scale true
+# focus_wrapping no
+# focus_on_window_activation focus
+# xdg_activation_force false
+# scratchpad_minimize false
+# mouse_resize_tiling_limit true
+# snap_window_gap 0
+# snap_workspace_gap 0
+# snap_respect_gaps_inner false
+# snap_respect_gaps_outer false
+# snap_border_overlap false
+# gesture_scroll_friction 0
+# infinite_speed_scale 1.0
+
+# Animations
+animations {
+    enabled yes
+    crossfade yes
+    default yes 300 var 3 [ 0.215 0.61 0.355 1 ]
+    window_open yes 300 var 3 [ 0 0 1 1 ]
+    window_move yes 300 var 3 [ 0.215 0.61 0.355 1 ] off 0.05 6 [0 0.6 0.4 0 1 0 0.4 -0.6 1 -0.6]
+    window_size yes spring 500 1
+    workspace_switch yes 500 var simple [ 0.215 0.61 0.355 1 ]
+    window_fullscreen yes 500 var simple [ 0.3 0.5 0.4 1 ]
+    jump yes 500 var simple [ 0.215 0.61 0.355 1 ]
+    layer_shell yes 300 var 3 [ 0 0 1 1 ]
+    fade_in yes 300 var simple [ 0.32 0 0.67 0 ]
+    fade_out yes 300 var simple [ 0.33 1 0.68 1 ]
+    gesture yes decay 8
+    # You can also define curves for the following events
+    # window_move_float
+    # overview
+}
+
+### Key bindings (dots: the Hyprland ones, on ALT)
+#
+# Hold ALT: left mouse drags a window, right mouse resizes it.
+floating_modifier $mod normal
+
+# Apps
+bindsym $mod+Shift+Return exec $term
+bindsym $mod+p exec $menu
+bindsym $mod+u exec $dots/scripts/firefox/browser.sh -p
+# Wallpaper picker (stills, applied by awww); the same key again closes it.
+bindsym $mod+w exec $dots/scripts/hypr/hyprquickpaper/pick.sh image
+# Window size dropdown for the focused window (1920x1080, fill screen...); again closes it.
+bindsym $mod+Shift+w exec $dots/scripts/scroll/resize/open.sh
+bindsym $mod+Shift+v exec pkill pavucontrol || pavucontrol
+bindsym $super+Escape exec pidof hyprlock || hyprlock
+
+# Session (Hyprland reloads by itself; scroll needs ALT SHIFT R)
+bindsym $mod+Shift+c kill
+bindsym $mod+Shift+r reload
+bindsym $mod+Shift+o exit
+
+# Screenshots: region, or the whole screen (Hyprland used hyprshot)
+bindsym Print exec mkdir -p $shots && grim -g "$(slurp)" $shots/$(date +%Y-%m-%d-%H%M%S).png
+bindsym $super+Shift+s exec mkdir -p $shots && grim -g "$(slurp)" $shots/$(date +%Y-%m-%d-%H%M%S).png
+bindsym Shift+Print exec mkdir -p $shots && grim $shots/$(date +%Y-%m-%d-%H%M%S).png
+bindsym $super+Ctrl+Shift+s exec mkdir -p $shots && grim $shots/$(date +%Y-%m-%d-%H%M%S).png
+
+# Focus (vim keys), move, resize; on floating windows move/resize go in pixels
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Shift+$left move left 100px
+bindsym $mod+Shift+$down move down 100px
+bindsym $mod+Shift+$up move up 100px
+bindsym $mod+Shift+$right move right 100px
+bindsym $mod+Shift+Left move left 100px
+bindsym $mod+Shift+Down move down 100px
+bindsym $mod+Shift+Up move up 100px
+bindsym $mod+Shift+Right move right 100px
+bindsym $mod+$super+$left move left 50px
+bindsym $mod+$super+$down move down 50px
+bindsym $mod+$super+$up move up 50px
+bindsym $mod+$super+$right move right 50px
+bindsym $mod+Ctrl+$left resize shrink width 80px
+bindsym $mod+Ctrl+$right resize grow width 80px
+bindsym $mod+Ctrl+$up resize shrink height 80px
+bindsym $mod+Ctrl+$down resize grow height 80px
+
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+f floating toggle
+bindsym $mod+Shift+p sticky toggle
+
+# The views: overview of this workspace, all workspaces, zoom (the view, not the apps)
+bindsym --no-repeat $mod+Tab scale_workspace overview
+bindsym --no-repeat $mod+Shift+Tab scale_workspaces toggle
+bindsym $mod+minus scale_workspace incr -0.05
+bindsym $mod+equal scale_workspace incr 0.05
+bindsym --whole-window $mod+button4 scale_workspace incr -0.05
+bindsym --whole-window $mod+button5 scale_workspace incr 0.05
+bindsym $mod+Shift+equal scale_workspace reset
+
+# Workspaces (ALT SHIFT n moves the window without following it)
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+bindsym $mod+period workspace next_on_output
+bindsym $mod+comma workspace prev_on_output
+bindsym $mod+Right workspace next_on_output
+bindsym $mod+Left workspace prev_on_output
+
+# Monitors
+bindsym $mod+bracketleft focus output left
+bindsym $mod+bracketright focus output right
+bindsym $mod+Shift+comma focus output left
+bindsym $mod+Shift+period focus output right
+# Laptop screen on/off (as in Hyprland); its windows move to the external monitor while it is off.
+bindsym $mod+Shift+z output eDP-1 toggle
+
+# Scratchpad (Hyprland's special:magic)
+bindsym $mod+s scratchpad show
+bindsym $mod+Shift+s move scratchpad
+
+# Media keys
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --locked XF86MonBrightnessUp exec brightnessctl -e4 -n2 set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl -e4 -n2 set 5%-
+
+# Gromit-MPX annotation
+bindsym F9 exec $dots/scripts/hypr/gromit.sh toggle
+bindsym Shift+F9 exec $dots/scripts/hypr/gromit.sh clear
+bindsym Ctrl+F9 exec $dots/scripts/hypr/gromit.sh visibility
+bindsym $mod+F9 exec $dots/scripts/hypr/gromit.sh quit
+bindsym F8 exec $dots/scripts/hypr/gromit.sh undo
+bindsym Shift+F8 exec $dots/scripts/hypr/gromit.sh redo
+
+# Touchpad (stock): 3 fingers are scroll's own scrolling gesture (gesture_scroll_fingers),
+# so leave them unbound. 4 fingers sideways change workspace, 4 up is the overview.
+bindgesture swipe:4:right workspace next
+bindgesture swipe:4:left workspace prev
+bindgesture swipe:4:up scale_workspace overview
+
+focus_wrapping no
+
+#
+# Workspace rules:
+#
+# Opens a terminal when creating workspace 6
+# workspace 6 exec kitty
+
+
+#
+# Status Bar:
+#
+# dots: no scrollbar (the stock `bar { }` block); the Quickshell bar from config/quickshell/bar,
+# as in Hyprland. Its workspace dots, fullscreen hiding and Mullvad window helpers read Hyprland,
+# so under scroll they stay empty or do nothing; the rest of it works.
+exec uwsm app -- qs -c bar

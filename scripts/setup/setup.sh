@@ -173,7 +173,7 @@ sec_dirs() {
 CONFIGS=(
     alacritty atuin bash btop cava direnv emacs fastfetch fusion-harness fuzzel ghostty
     gtk-3.0 gtk-4.0 hypr jj kitty mako mpd mpv ncmpcpp nvim opencode
-    qBittorrent quickshell sioyek starship tmux uwsm uzdoom
+    qBittorrent quickshell scroll sioyek starship tmux uwsm uzdoom
     wezterm yazi zathura zsh
 )
 

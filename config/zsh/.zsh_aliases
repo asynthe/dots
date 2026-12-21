@@ -13,6 +13,7 @@ alias rm='rm -i'
 alias v='alsamixer'
 alias vv='wiremix'
 alias wm='uwsm start -e -D Hyprland hyprland.desktop'
+alias wm-scroll='uwsm start -e -D scroll -F scroll'
 alias yt-mp3='yt-dlp -x --audio-format best'
 alias yt-mp4='yt-dlp'
 

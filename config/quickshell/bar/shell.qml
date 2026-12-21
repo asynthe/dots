@@ -222,10 +222,11 @@ ShellRoot {
 
     function probeMullvad() { mullvadSettle.restart(); }
 
-    // Hide it again, the same toggle the `vpn` label runs.
+    // Hide it: back to its scratchpad special:mullvad. A plain move, not mullvad-gui.sh's toggle,
+    // so a second call (two probes saying "away") can't show it again.
     function hideMullvad() {
         root.mullvadRect = null;
-        Quickshell.execDetached([Qt.resolvedUrl("mullvad-gui.sh").toString().replace("file://", "")]);
+        Hyprland.dispatch('hl.dsp.window.move({ workspace = "special:mullvad", follow = false, window = "class:mullvad-vpn" })');
     }
 
     Process {
@@ -234,7 +235,13 @@ ShellRoot {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                const f = text.trim().split(" ");
+                const out = text.trim();
+                // Left behind on a workspace you switched away from: hide it, like a click outside.
+                if (out === "away") {
+                    root.hideMullvad();
+                    return;
+                }
+                const f = out.split(" ");
                 root.mullvadRect = f.length === 5
                     ? { mon: f[0], x: +f[1], y: +f[2], w: +f[3], h: +f[4] }
                     : null;
