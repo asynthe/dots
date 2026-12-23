@@ -1,0 +1,27 @@
+{
+  "remapKeys": {
+    "inProcess": [
+      { "originalKeys": "20", "newRemapKeys": "162" }
+    ]
+  },
+  "remapKeysToText": { "inProcess": [] },
+  "remapShortcuts": {
+    "global": [
+      {
+        "originalKeys": "91;160;134",
+        "exactMatch": false,
+        "operationType": 1,
+        "newRemapKeys": "",
+        "runProgramFilePath": "C:\\Users\\meow\\AppData\\Local\\hermes\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe",
+        "runProgramArgs": "",
+        "runProgramStartInDir": "",
+        "runProgramElevationLevel": 0,
+        "runProgramAlreadyRunningAction": 0,
+        "runProgramStartWindowType": 0,
+        "secondKeyOfChord": 0
+      }
+    ],
+    "appSpecific": []
+  },
+  "remapShortcutsToText": { "global": [], "appSpecific": [] }
+}

@@ -85,7 +85,7 @@ if is_windows then
         pwsh:close()
     end
     opts.default_prog = { pwsh and "pwsh.exe" or "powershell.exe", "-NoLogo" }
-    opts.window_background_opacity = 0.85
+    opts.window_background_opacity = 0.65
 end
 
 return opts

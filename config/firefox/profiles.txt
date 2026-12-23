@@ -1,0 +1,6 @@
+# Firefox profiles on every system: setup.sh (Linux), windows/firefox.ps1, browser.sh, nix (p1-wsl).
+# name   user.js   Windows hotkey (Ctrl/Alt/Shift + letter, digit or F-key; - for none)
+default  clean.js  Ctrl+Alt+D
+study    keep.js   Ctrl+Alt+S
+work     keep.js   Ctrl+Alt+W
+infra    keep.js   Ctrl+Alt+I

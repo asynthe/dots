@@ -267,8 +267,9 @@ _check_repo_ask() {
   emulate -L zsh
   local name=$1 fqdn=$2.com file=$3 out vis
   if ! out=$(git ls-remote --heads "git@${fqdn}:asynthe/${name}.git" 2>&1); then
-    [[ $out == *(Permission denied|Could not resolve|timed out|refused|unreachable|closed by)* ]] &&
-      return
+    # Only the host saying so means missing; any ssh/network failure (host key, no key,
+    # VPN, offline) is skipped, or every repo shows as missing while ssh is broken.
+    [[ $out == *(not found|could not be found|does not exist|not appear to be a git repository)* ]] || return
     out=missing
   else
     # Anonymous https only works if the world can read it.

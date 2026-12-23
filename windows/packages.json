@@ -1,0 +1,61 @@
+{
+  "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+  "WinGetVersion": "1.12",
+  "Sources": [
+    {
+      "SourceDetails": {
+        "Name": "winget",
+        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
+        "Argument": "https://cdn.winget.microsoft.com/cache",
+        "Type": "Microsoft.PreIndexed.Package"
+      },
+      "Packages": [
+        { "PackageIdentifier": "Git.Git" },
+        { "PackageIdentifier": "Microsoft.PowerShell" },
+        { "PackageIdentifier": "Microsoft.WindowsTerminal" },
+        { "PackageIdentifier": "wez.wezterm" },
+        { "PackageIdentifier": "DEVCOM.JetBrainsMonoNerdFont" },
+        { "PackageIdentifier": "sxyazi.yazi" },
+        { "PackageIdentifier": "Neovim.Neovim" },
+        { "PackageIdentifier": "ImageMagick.ImageMagick.Q16" },
+        { "PackageIdentifier": "Google.PlatformTools" },
+        { "PackageIdentifier": "GnuPG.GnuPG" },
+        { "PackageIdentifier": "gopass.gopass" },
+        { "PackageIdentifier": "Anthropic.Claude" },
+        { "PackageIdentifier": "Anthropic.ClaudeCode" },
+        { "PackageIdentifier": "Mozilla.Firefox" },
+        { "PackageIdentifier": "MullvadVPN.MullvadVPN" },
+        { "PackageIdentifier": "CharlesMilette.TranslucentTB" },
+        { "PackageIdentifier": "Valve.Steam" },
+        { "PackageIdentifier": "Spotify.Spotify" },
+        { "PackageIdentifier": "Discord.Discord" },
+        { "PackageIdentifier": "qBittorrent.qBittorrent" },
+        { "PackageIdentifier": "RARLab.WinRAR" },
+        { "PackageIdentifier": "Giorgiotani.Peazip" },
+        { "PackageIdentifier": "AntibodySoftware.WizTree" },
+        { "PackageIdentifier": "Microsoft.PowerToys" },
+        { "PackageIdentifier": "RamenSoftware.Windhawk" },
+        { "PackageIdentifier": "Lenovo.SystemUpdate" },
+        { "PackageIdentifier": "FiloSottile.age" },
+        { "PackageIdentifier": "junegunn.fzf" },
+        { "PackageIdentifier": "BurntSushi.ripgrep.MSVC" },
+        { "PackageIdentifier": "sharkdp.fd" },
+        { "PackageIdentifier": "tree-sitter.tree-sitter-cli" },
+        { "PackageIdentifier": "BrechtSanders.WinLibs.POSIX.UCRT" },
+        { "PackageIdentifier": "PlayStation.PlayStationAccessories" }
+      ]
+    },
+    {
+      "SourceDetails": {
+        "Name": "msstore",
+        "Identifier": "StoreEdgeFD",
+        "Argument": "https://storeedgefd.dsx.mp.microsoft.com/v9.0",
+        "Type": "Microsoft.Rest"
+      },
+      "Packages": [
+        { "PackageIdentifier": "9P4CLT2RJ1RS" },
+        { "PackageIdentifier": "9NNCB5BS59PH" }
+      ]
+    }
+  ]
+}

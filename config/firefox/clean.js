@@ -9,3 +9,5 @@ user_pref("privacy.clearOnShutdown_v2.formdata", true);
 user_pref("privacy.clearOnShutdown_v2.browsingHistoryAndDownloads", true);
 user_pref("privacy.clearOnShutdown_v2.historyFormDataAndDownloads", true);
 user_pref("privacy.clearOnShutdown_v2.downloads", true);
+// Windows: each profile gets its own taskbar group (ignored on Linux).
+user_pref("taskbar.grouping.useprofile", true);

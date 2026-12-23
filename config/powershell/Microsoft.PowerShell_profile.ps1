@@ -30,12 +30,21 @@ function x {
 Set-Alias l y
 Set-Alias lf y
 
+# pass store (auth/pass) via gopass; PASSWORD_STORE_DIR is a user env var. Notes: windows/README.md
+# `pass edit` decrypts into a temp file: open it with windows\bin\pass-nvim.cmd (nvim with no
+# swap, shada, undo or backup files). gopass won't take flags in $EDITOR on Windows, hence the .cmd.
+function pass {
+    $old = $env:EDITOR
+    $env:EDITOR = 'C:\Users\meow\Desktop\git\dots\windows\bin\pass-nvim.cmd'
+    try { gopass @args } finally { $env:EDITOR = $old }
+}
+
 # After the prompt function above: atuin wraps it to record each command.
 if (Get-Command atuin -ErrorAction SilentlyContinue) {
     atuin init powershell --disable-up-arrow | Out-String | Invoke-Expression
 }
 
-# The profile is a symlink into dots (link.ps1, notes: windows/windows.md); check_repo.ps1 sits
+# The profile is a symlink into dots (link.ps1, notes: windows/README.md); check_repo.ps1 sits
 # beside the real file, not beside the link.
 $_profile = Get-Item -LiteralPath $PSCommandPath -Force
 $_dir = if ($_profile.LinkType -eq 'SymbolicLink') { Split-Path -Parent @($_profile.Target)[0] } else { $PSScriptRoot }
@@ -44,3 +53,10 @@ if (Test-Path (Join-Path $_dir 'check_repo.ps1')) {
     check_repo
 }
 Remove-Variable _profile, _dir
+
+# nvw: the Windows NvChad config (windows\config\nvim-win), kept apart from plain nvim.
+function nvw {
+    $old = $env:NVIM_APPNAME
+    $env:NVIM_APPNAME = 'nvim-win'
+    try { nvim @args } finally { $env:NVIM_APPNAME = $old }
+}

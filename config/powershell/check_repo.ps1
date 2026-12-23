@@ -14,11 +14,14 @@ $script:CheckRepoRecord = @(
     'auth    github,gitlab  private'
     'sarten  github,gitlab  public'
 )
-$script:CheckRepoRoots = @(
-    (Join-Path (Join-Path $HOME 'Desktop') 'git')
-    (Join-Path $HOME 'git')
-    $HOME
-)
+# Where the repos live: Windows keeps them in Desktop\git (see windows/README.md); on Linux
+# (pwsh there) it's ~/git like the zsh version. Work repos live in WSL and aren't in the record.
+$script:CheckRepoOnWindows = $env:OS -eq 'Windows_NT'    # also true on Windows PowerShell 5.1
+$script:CheckRepoRoots = if ($script:CheckRepoOnWindows) {
+    @((Join-Path (Join-Path $HOME 'Desktop') 'git'), (Join-Path $HOME 'git'), $HOME)
+} else {
+    @((Join-Path $HOME 'git'), $HOME)
+}
 
 function check_repo {
     param([Alias('a')][switch]$All, [Alias('r')][switch]$Refresh)
@@ -186,7 +189,9 @@ function _check_repo_refresh([string]$cache, [string[]]$todo) {
         $heads = _check_repo_wait $a.Ssh
         $anon = _check_repo_wait $a.Https
         if (-not $heads.Ok) {
-            if ($heads.Err -match 'Permission denied|Could not resolve|timed out|refused|unreachable|closed by') { continue }
+            # Only the host saying so means missing; any ssh/network failure (host key, no key,
+            # VPN, offline) is skipped, or every repo shows as missing while ssh is broken.
+            if ($heads.Err -notmatch 'not found|could not be found|does not exist|not appear to be a git repository') { continue }
             $out = 'missing'
         } else {
             $vis = if ($anon.Ok) { 'public' } else { 'private' }
