@@ -44,7 +44,11 @@ hl.permission(
     "screencopy",
     "allow"
 )
-hl.permission("(/nix/store/[a-z0-9]+-(grim|hyprpicker)-[^/]+/bin|/usr/bin|/usr/local/bin)/(grim|hyprpicker)", "screencopy", "allow")
+hl.permission(
+    "(/nix/store/[a-z0-9]+-(grim|hyprpicker)-[^/]+/bin|/usr/bin|/usr/local/bin)/(grim|hyprpicker)",
+    "screencopy",
+    "allow"
+)
 
 -- NixOS installs into the system profile, Gentoo into /usr/local/lib.
 local hyprglass
@@ -561,11 +565,7 @@ hl.bind(
 hl.bind(mainMod .. " + SHIFT + Z", monitors.toggle_laptop_screen)
 
 -- Copilot key: keyd turns it into F13 with Meta+Shift still held (notes: hyprland.md).
-hl.bind(
-    "code:191",
-    hl.dsp.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh"),
-    { ignore_mods = true }
-)
+hl.bind("code:191", hl.dsp.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh"), { ignore_mods = true })
 hl.bind("SUPER + Grave", hl.dsp.exec_cmd(dots .. "/scripts/hypr/copilot-key.sh"))
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
@@ -586,7 +586,9 @@ local function keepPinned(w)
     if w.floating then
         hl.dispatch(hl.dsp.window.float({ action = "disable", window = "address:" .. w.address }))
     end
-    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "set", window = "address:" .. w.address }))
+    hl.dispatch(
+        hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "set", window = "address:" .. w.address })
+    )
 end
 hl.bind(mainMod .. " + F", function()
     local w = hl.get_active_window()
