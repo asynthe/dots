@@ -39,7 +39,7 @@ fi
 
 echo "── notes"
 if [ ! -d "$HOME/git/notes" ]; then
-    warn "~/git/notes not cloned (ssh only) — ~/CLAUDE.md waits for it"
+    warn "\$HOME/git/notes not cloned (ssh only) — \$HOME/CLAUDE.md waits for it"
 fi
 
 echo

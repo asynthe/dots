@@ -142,9 +142,9 @@ if [ $COOKIES -eq 1 ]; then
         own="\\+\\+\\+([^^]*\\.)?($pat)"
         part="partitionKey=%28https%2C($pat)"
         if [ $CONTAINERS -eq 1 ]; then
-            mapfile -t drop < <(ls -1 "$sd" | grep -E "${own}(\^|$)|$part" || true)
+            mapfile -t drop < <(find "$sd" -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -E "${own}(\^|$)|$part" || true)
         else
-            mapfile -t drop < <(ls -1 "$sd" | grep -v 'userContextId=' |
+            mapfile -t drop < <(find "$sd" -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -v 'userContextId=' |
                 grep -E "${own}$|$part" || true)
         fi
         note "${#drop[@]} storage origins to drop"

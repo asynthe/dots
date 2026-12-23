@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-PROFILES=(default study work infra)
+DOTS=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+mapfile -t PROFILES < <(grep -vE '^[[:space:]]*(#|$)' "$DOTS/config/firefox/profiles.txt" | awk '{ print $1 }')
 FF="$HOME/.config/mozilla/firefox"
 FIREFOX=$(command -v firefox || command -v firefox-bin) || {
     notify-send -u critical firefox "firefox not installed"
@@ -40,7 +41,9 @@ fi
 id=firefox
 [ "$p" = default ] || id="firefox-$p"
 
-addr=$(hyprctl clients -j | jq -r --arg c "$id" 'first(.[] | select(.class == $c) | .address) // empty')
+addr=
+command -v hyprctl >/dev/null &&
+    addr=$(hyprctl clients -j | jq -r --arg c "$id" 'first(.[] | select(.class == $c) | .address) // empty')
 if [ -n "$addr" ]; then
     if (($#)); then
         ws=$(hyprctl activeworkspace -j | jq .id)

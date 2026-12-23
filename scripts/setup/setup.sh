@@ -1,5 +1,5 @@
 #! /usr/bin/env bash
-# Set up $HOME from the dots repo, on NixOS or any other Linux.
+# Set up $HOME from the dots repo, on NixOS, NixOS-WSL or any other Linux.
 #
 #   setup.sh                          dry run of every section
 #   setup.sh --apply                  do it
@@ -7,11 +7,10 @@
 #
 # Sections, in order: dirs links assets firefox theme remotes check
 #
-# NixOS: the system side (packages, firefox policies, arkenfox, mime defaults
-#   for the system) comes from the flake; this script only touches $HOME.
-# Other Linux: the same $HOME setup, plus what the flake would have done:
-#   /etc/firefox/policies/policies.json (sudo) and a check of the hand-installed
-#   arkenfox. On Gentoo, portage/kernel/tuning live in scripts/gentoo/gentoo.sh.
+# NixOS: the system side comes from the flake; this script only touches $HOME.
+# WSL: shell configs only; Firefox and the desktop live on Windows (windows/).
+# Other Linux: also writes the Firefox policies the flake would (sudo).
+# Gentoo: portage, kernel and tuning are in scripts/gentoo/gentoo.sh.
 
 set -euo pipefail
 
@@ -26,7 +25,7 @@ while [ $# -gt 0 ]; do
             ;;
         --only=*) ONLY="${1#--only=}" ;;
         -h | --help)
-            sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+            awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
             exit 0
             ;;
         *)
@@ -37,7 +36,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-DOTS="${DOTS:-$HOME/git/dots}"
+DOTS="${DOTS:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"
 NOTES="$HOME/git/notes/notes"
 DATA="$HOME/.local/share"
 STATE="$HOME/.local/state"
@@ -70,12 +69,16 @@ else
 fi
 is_nixos() { [ $NIXOS -eq 1 ]; }
 
+WSL=0
+grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null && WSL=1
+is_wsl() { [ $WSL -eq 1 ]; }
+
 want() { [ -z "$ONLY" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 
 link() {
     local target="$1" name="$2"
     [ -e "$target" ] || {
-        warn "missing: ${target#$DOTS/}"
+        warn "missing: ${target#"$DOTS"/}"
         return 0
     }
     if [ -L "$name" ]; then
@@ -85,7 +88,7 @@ link() {
         warn "$(basename "$name") is a real $([ -d "$name" ] && echo dir || echo file), not a symlink — left alone"
         return 0
     else
-        note "$(basename "$name") -> ${target#$DOTS/}"
+        note "$(basename "$name") -> ${target#"$DOTS"/}"
     fi
     run ln -sfn "$target" "$name"
 }
@@ -94,8 +97,9 @@ link() {
 sec_dirs() {
     echo "── skeleton"
     # ben/archive/downloads/desktop/vm/wine are the p1 lifecycle tiers.
-    local d p
-    for d in git ben archive downloads desktop vm wine "$DATA" "$STATE" "$CONF" "$CACHE"; do
+    local d p tiers=(ben archive downloads desktop vm wine)
+    is_wsl && tiers=()
+    for d in git "${tiers[@]}" "$DATA" "$STATE" "$CONF" "$CACHE"; do
         case "$d" in /*) p="$d" ;; *) p="$HOME/$d" ;; esac
         [ -d "$p" ] || {
             note "mkdir $p"
@@ -103,8 +107,9 @@ sec_dirs() {
         }
     done
 
-    echo "── xdg migrations"
+    echo "── xdg migrations$(is_wsl && echo ': skipped on WSL (no xdg env there; tools keep their default dirs)')"
     migrate() {
+        is_wsl && return 0
         # $3 = nolink: the app is told where to look (Mixxx: --settings-path in the nix
         # wrapper), so no symlink is left behind in $HOME.
         local old="$1" new="$2" mode="${3:-}"
@@ -160,6 +165,13 @@ sec_dirs() {
         fi
     done
 
+    # WSL: the repo lives on the Windows side; ~/git/dots points there so every default path works.
+    if is_wsl && [ "$DOTS" != "$HOME/git/dots" ]; then
+        echo "── dots"
+        link "$DOTS" "$HOME/git/dots"
+    fi
+
+    is_wsl && return 0
     echo "── user dirs"
     if command -v xdg-user-dirs-update >/dev/null; then
         run xdg-user-dirs-update --force
@@ -169,20 +181,24 @@ sec_dirs() {
 }
 
 # ── links: config/ into ~/.config, plus the odd file elsewhere ───────────────
-# A new config/<name> is only linked once its name is in CONFIGS.
-CONFIGS=(
-    alacritty atuin bash btop cava direnv emacs fastfetch fusion-harness fuzzel ghostty
-    gtk-3.0 gtk-4.0 hypr jj kitty mako mpd mpv ncmpcpp nvim opencode
-    qBittorrent quickshell scroll sioyek starship tmux uwsm uzdoom
-    wezterm yazi zathura zsh
+# A new config/<name> is only linked once its name is in one of these lists.
+CONFIGS_CLI=(atuin bash btop direnv fastfetch jj nvim opencode starship tmux yazi zsh)
+CONFIGS_GUI=(
+    alacritty cava emacs fusion-harness fuzzel ghostty gtk-3.0 gtk-4.0 hypr kitty mako mpd mpv
+    ncmpcpp qBittorrent quickshell scroll sioyek uwsm uzdoom wezterm zathura
 )
 
 sec_links() {
     echo "── dots symlinks"
-    local c f
-    for c in "${CONFIGS[@]}"; do
+    local c f configs=("${CONFIGS_CLI[@]}")
+    is_wsl || configs+=("${CONFIGS_GUI[@]}")
+    for c in "${configs[@]}"; do
         link "$DOTS/config/$c" "$CONF/$c"
     done
+
+    link "$DOTS/config/zsh/.zshenv" "$HOME/.zshenv"
+    [ -L "$HOME/.zshenv" ] || warn ".zshenv is not a symlink into the repo"
+    is_wsl && return 0
 
     if [ -d "$CONF/VSCodium/User" ] || [ $APPLY -eq 0 ]; then
         run mkdir -p "$CONF/VSCodium/User"
@@ -199,9 +215,7 @@ sec_links() {
     link "$HOME/git/fusion-harness/bin/fh" "$HOME/.local/bin/fh"
     link "$DOTS/config/pi/models.json" "$HOME/.pi/agent/models.json"
 
-    link "$DOTS/config/zsh/.zshenv" "$HOME/.zshenv"
     link "$NOTES/HOME_STRUCTURE.md" "$HOME/CLAUDE.md"
-    [ -L "$HOME/.zshenv" ] || warn ".zshenv is not a symlink into the repo"
 
     # BIOS is linked file by file into real dirs: emulators write nvram beside it,
     # and that belongs in ~/.config, not archive/. Skipped where there is no archive.
@@ -262,11 +276,16 @@ sec_assets() {
 
 # ── firefox: profiles, arkenfox check, policies (non-NixOS only) ─────────────
 FF="$CONF/mozilla/firefox"
-FF_KEEP="$DOTS/config/firefox/keep.js"
-FF_CLEAN="$DOTS/config/firefox/clean.js"
 FF_RETIRED=(test)
-FF_PROFILES=(default study work infra) # default gets clean.js, the rest keep.js
 FF_POLICIES=/etc/firefox/policies/policies.json
+
+# "<name> <user.js> <windows hotkey>" per line; windows/firefox.ps1 reads the same file.
+declare -A FF_JS=()
+FF_PROFILES=()
+while read -r name js _; do
+    FF_PROFILES+=("$name")
+    FF_JS[$name]=$js
+done < <(grep -vE '^[[:space:]]*(#|$)' "$DOTS/config/firefox/profiles.txt")
 
 # Force-installed add-ons, "<id> <slug>" per line. config/firefox/addons.txt is
 # the one list; nix/modules/desktop/firefox.nix reads the same file on NixOS.
@@ -326,8 +345,7 @@ ff_profiles() {
     done
 
     for name in "${FF_PROFILES[@]}"; do
-        js=$FF_KEEP
-        [ "$name" = default ] && js=$FF_CLEAN
+        js="$DOTS/config/firefox/${FF_JS[$name]}"
         prof=$(ff_path "$name")
         if [ -z "$prof" ]; then
             if [ $ff_up -eq 1 ]; then
@@ -443,7 +461,7 @@ ff_policies() {
         return 0
     }
     [ ${#FF_ADDONS[@]} -gt 0 ] || {
-        warn "no add-ons read from ${FF_ADDONS_FILE#$DOTS/} — policies skipped"
+        warn "no add-ons read from ${FF_ADDONS_FILE#"$DOTS"/} — policies skipped"
         return 0
     }
     json=$(printf '%s\n' "${FF_ADDONS[@]}" | jq -Rn '{policies: {ExtensionSettings: ([inputs
@@ -642,8 +660,10 @@ sec_remotes() {
 sec_check() {
     echo "── check"
     local f l n
-    [ -d "$HOME/Downloads" ] && warn "~/Downloads still exists (should be ~/downloads)"
-    [ -d "$HOME/Desktop" ] && warn "~/Desktop still exists (should be ~/desktop)"
+    if ! is_wsl; then
+        [ -d "$HOME/Downloads" ] && warn "\$HOME/Downloads still exists (should be downloads)"
+        [ -d "$HOME/Desktop" ] && warn "\$HOME/Desktop still exists (should be desktop)"
+    fi
     for f in "$HOME"/*; do
         [ -f "$f" ] && [ ! -L "$f" ] && warn "loose file at \$HOME root: $(basename "$f")"
     done
@@ -678,10 +698,15 @@ if [ -n "$ONLY" ]; then
     done
 fi
 
-echo -e "── system: ${g}${OS_ID}${nc}$(is_nixos && echo ' (system side comes from the flake)' || echo ' (not NixOS: also doing the system side)')"
+echo -e "── system: ${g}${OS_ID}$(is_wsl && echo ' (WSL)')${nc}$(is_nixos && echo ' (system side comes from the flake)' || echo ' (not NixOS: also doing the system side)')"
 # `if`, not `want && sec_x`: bash drops set -e inside a function called from an && list.
 for s in "${SECTIONS[@]}"; do
-    if want "$s"; then "sec_$s"; fi
+    want "$s" || continue
+    if is_wsl && [[ " assets firefox theme remotes " == *" $s "* ]]; then
+        echo "── $s: skipped on WSL"
+        continue
+    fi
+    "sec_$s"
 done
 
 [ $APPLY -eq 0 ] && echo -e "\n${y}dry run — re-run with --apply${nc}"
