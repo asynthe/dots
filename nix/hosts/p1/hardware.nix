@@ -3,6 +3,7 @@ _: {
     {
       config,
       lib,
+      pkgs,
       modulesPath,
       ...
     }:
@@ -24,6 +25,15 @@ _: {
       boot.initrd.kernelModules = [ ];
       boot.kernelModules = [ "kvm-intel" ];
       boot.extraModulePackages = [ ];
+      boot.kernelPackages = pkgs.linuxPackages_latest;
+      boot.supportedFilesystems = [
+        "btrfs"
+        "vfat"
+      ];
+      boot.kernelParams = [
+        "i915.enable_psr=0"
+        "video=DP-1:d"
+      ];
 
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 

@@ -49,7 +49,6 @@ _: {
       unzip
       unar
       rar
-      vim
       helix
       wget
       curl

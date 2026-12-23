@@ -1,11 +1,14 @@
 _: {
   flake.modules.nixos.neovim = { pkgs, ... }: {
-    # Lets Mason's prebuilt (dynamically linked) LSP/formatter binaries run.
-    programs.nix-ld.enable = true;
+    # Mason's prebuilt binaries run through nix-ld (profile-core).
+    programs.neovim = {
+      enable = true;
+      defaultEditor = true;
+      viAlias = true;
+      vimAlias = true;
+    };
 
     environment.systemPackages = with pkgs; [
-      neovim
-
       # Temporarily disabled while rebuilding the config from scratch (neovim course).
       # git
       gcc # nvim-treesitter compiles parsers

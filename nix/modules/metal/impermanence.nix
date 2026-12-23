@@ -1,11 +1,12 @@
-_: {
+{ inputs, ... }:
+{
   flake.modules.nixos.impermanence =
     { config, lib, ... }:
     let
       folder = config.sys.impermanence.folder;
     in
     {
-      sys.impermanence.enable = true;
+      imports = [ inputs.impermanence.nixosModules.impermanence ];
 
       fileSystems = {
         ${folder}.neededForBoot = true;

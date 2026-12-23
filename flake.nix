@@ -16,6 +16,9 @@
     hermes-agent.url = "github:NousResearch/hermes-agent";
     scroll-flake.url = "github:Diax170/scroll-flake";
     scroll-flake.inputs.nixpkgs.follows = "nixpkgs";
+    # NixOS-WSL for the p1-wsl host.
+    nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
+    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
     # Fallback for packages that fail to build on unstable (nix/modules/base/stable.nix).
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
   };

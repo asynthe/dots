@@ -15,7 +15,7 @@ Google has no saved-places API outside the EEA, so those come from a scheduled T
 export to Drive. Never deletes old archives. Uses the Google OAuth token Hermes keeps in
 $HERMES_HOME (default ~/.local/share/hermes), and re-runs itself under the Hermes python
 when the Google client libraries are not importable.
-Scheduled by nix/modules/apps/google-backup.nix.
+Scheduled by nix/modules/ai/google-backup.nix.
 """
 
 import argparse

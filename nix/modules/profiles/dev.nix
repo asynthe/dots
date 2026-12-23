@@ -12,7 +12,7 @@
       infra
       vscodium
       web-dev
-      work
+      work-apps
       virtualisation
     ];
   };

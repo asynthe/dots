@@ -12,7 +12,7 @@
 
       options.sys.sops.ageKeyFile = lib.mkOption {
         type = lib.types.str;
-        default = "/persist/secrets/age-keys.txt";
+        default = "${config.sys.impermanence.folder}/secrets/age-keys.txt";
         description = ''
           Private age identity used to decrypt secrets/secrets.yaml. Must
           exist before the first activation -- nixos-anywhere puts it

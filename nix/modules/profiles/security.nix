@@ -4,7 +4,7 @@
   # Heavy kits are devShells (nix/shells): `nix develop ~/git/dots#pentest-extra` / `#re-extra`.
   flake.modules.nixos.profile-security = {
     imports = with config.flake.modules.nixos; [
-      net-tools
+      net-monitor
       soc-tools
       pentest
       reverse-engineering

@@ -8,5 +8,6 @@ _: {
       clean.dates = "*-*-* 08:00:00";
       flake = config.sys.flake;
     };
+    environment.shellAliases.rebuild = "nh os switch";
   };
 }
