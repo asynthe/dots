@@ -21,4 +21,3 @@ wappalyzer@crunchlabz.com               wappalyzer
 foxyproxy@eric.h.jung                   foxyproxy-standard
 @testpilot-containers                   multi-account-containers
 {f069aec0-43c5-4bbf-b6b4-df95c4326b98}  open-url-in-container
-simple-tab-groups@drive4ik              simple-tab-groups
