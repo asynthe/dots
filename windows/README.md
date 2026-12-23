@@ -123,6 +123,8 @@ NVIDIA App + driver, Lenovo Vantage, Realtek Audio Control, TrackPoint.
 Repos copied from Linux need these to behave (set globally):
 
 ```powershell
+git config --global user.name asynthe
+git config --global user.email asynthe@p1
 git config --global core.longpaths true   # some repos have paths > 260 chars
 git config --global core.fileMode false   # Windows has no exec bit; else every script shows modified
 git config --global core.autocrlf false   # keep LF, no CRLF churn
