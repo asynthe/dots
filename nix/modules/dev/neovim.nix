@@ -9,9 +9,18 @@ _: {
     };
 
     environment.systemPackages = with pkgs; [
+      gcc # nvim-treesitter compiles parsers
+
+      # Language servers in config/nvim (also Claude Code's LSP tool). In a direnv folder the project's own
+      # come first on PATH, and typescript-language-server uses the project's node_modules/typescript.
+      pyright
+      typescript-language-server
+      typescript
+      vscode-langservers-extracted # html, cssls
+      lua-language-server
+
       # Temporarily disabled while rebuilding the config from scratch (neovim course).
       # git
-      gcc # nvim-treesitter compiles parsers
       # nodejs
       # tree-sitter
 
@@ -22,13 +31,9 @@ _: {
 
       # nixd
       # bash-language-server
-      # pyright
       # rust-analyzer
-      # typescript-language-server
       # marksman
-      # lua-language-server
       # gopls
-      # vscode-langservers-extracted
       # yaml-language-server
 
       # stylua
