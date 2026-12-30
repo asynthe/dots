@@ -4,7 +4,7 @@ Small changes that make Windows feel like home. Plain steps, nothing clever.
 
 ## NixOS icon
 
-All NixOS shortcuts use the flat light blue snowflake: `icons/nixos.ico`.
+All NixOS shortcuts use the flat light blue snowflake: `assets/icons/nixos.ico`.
 
 - Desktop and taskbar shortcuts: made by `shortcuts.ps1`.
 - Start menu "NixOS" and the Windows Terminal profile belong to WSL. They take
@@ -47,8 +47,12 @@ The Copilot key opens Hermes Desktop (same as on NixOS, where it was F13).
   `iex (irm https://hermesagent.com/install.ps1)`. It lives in
   `%LOCALAPPDATA%\hermes`. First time: run `hermes setup`.
 - The Copilot key is really Win + Shift + F23. PowerToys Keyboard Manager catches
-  that shortcut and starts Hermes (or brings its window forward if it is open).
-  Same key map file as Caps Lock.
+  that shortcut and runs `hermes-toggle.exe`: it brings Hermes forward, or
+  minimizes it if it is already in front. Same key map file as Caps Lock.
+- PowerToys must run at startup (its General settings), or the key does nothing.
+- Hermes also starts at login, minimized, because its first load after a boot is
+  slow. Turn it off in Task Manager > Startup apps (`hermes-toggle`).
+- Set up or rebuild: `powershell -ExecutionPolicy Bypass -File windows\hermes-toggle\build.ps1`
 
 ## Quick fixes
 

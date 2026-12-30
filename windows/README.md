@@ -29,13 +29,14 @@ may change how the NixOS side behaves.
 | `packages.json` | winget package list (`winget import` format) |
 | `tweaks.md` | plain-language notes: NixOS icon, square corners, Caps Lock = Ctrl, Copilot key = Hermes |
 | `powertoys/keyboard.json` | PowerToys Keyboard Manager map: Caps Lock -> Ctrl, Copilot key -> Hermes |
+| `hermes-toggle/` | Copilot key helper (show/minimize Hermes) and Hermes at login; `build.ps1` compiles and registers it |
 | `link.ps1` | symlinks dots configs into place (wezterm, nvim-win, PowerShell profile, PowerToys Keyboard Manager) |
 | `firefox.ps1` | Firefox profiles from `config\firefox\profiles.txt` (shared with Linux), their user.js, desktop shortcuts with hotkeys, arkenfox + policies in the install folder |
 | `lockscreen-black.ps1` | (admin) forces a black lock screen machine-wide, boot screen included |
 | `shortcuts.ps1` | NixOS + PowerShell desktop/taskbar shortcuts (WezTerm) with the icons below |
 | `bin/` | small `.cmd` launchers (`pass-nvim.cmd`) |
 | `config/` | Windows-only configs (`nvim-win`) |
-| `icons/` | `nixos.ico` flat snowflake in NixOS light blue `#7EBAE4` (from `nixos.svg`, Simple Icons), `pwsh.ico` the PowerShell 7 dark icon |
+| `../assets/icons/` | shared with the other systems: `nixos.ico` flat snowflake in NixOS light blue `#7EBAE4` (from `nixos.svg`, Simple Icons), `pwsh.ico` the PowerShell 7 dark icon |
 
 ## Programs (winget)
 
