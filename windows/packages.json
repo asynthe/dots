@@ -27,6 +27,7 @@
         { "PackageIdentifier": "MullvadVPN.MullvadVPN" },
         { "PackageIdentifier": "CharlesMilette.TranslucentTB" },
         { "PackageIdentifier": "Valve.Steam" },
+        { "PackageIdentifier": "mpv-player.mpv" },
         { "PackageIdentifier": "Spotify.Spotify" },
         { "PackageIdentifier": "Discord.Discord" },
         { "PackageIdentifier": "qBittorrent.qBittorrent" },

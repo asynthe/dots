@@ -30,7 +30,7 @@ may change how the NixOS side behaves.
 | `tweaks.md` | plain-language notes: NixOS icon, square corners, Caps Lock = Ctrl, Copilot key = Hermes |
 | `powertoys/keyboard.json` | PowerToys Keyboard Manager map: Caps Lock -> Ctrl, Copilot key -> Hermes |
 | `hermes-toggle/` | Copilot key helper (show/minimize Hermes) and Hermes at login; `build.ps1` compiles and registers it |
-| `link.ps1` | symlinks dots configs into place (wezterm, nvim-win, PowerShell profile, PowerToys Keyboard Manager) |
+| `link.ps1` | symlinks dots configs into place (wezterm, mpv, nvim-win, PowerShell profile, PowerToys Keyboard Manager) |
 | `firefox.ps1` | Firefox profiles from `config\firefox\profiles.txt` (shared with Linux), their user.js, desktop shortcuts with hotkeys, arkenfox + policies in the install folder |
 | `lockscreen-black.ps1` | (admin) forces a black lock screen machine-wide, boot screen included |
 | `shortcuts.ps1` | NixOS + PowerShell desktop/taskbar shortcuts (WezTerm) with the icons below |
@@ -73,6 +73,7 @@ Add a program: `winget search <name>`, `winget install --id <Id> -e`, then add t
 | PlayStation Accessories | `PlayStation.PlayStationAccessories` | |
 | MusicBee | `9P4CLT2RJ1RS` | **msstore** source, not in the community repo |
 | TIDAL | `9NNCB5BS59PH` | **msstore**; the winget `TIDALMusicAS.TIDAL` installer hash was broken (Dec 2026) |
+| mpv | `mpv-player.mpv` | config: `config\mpv`; `mpv --register` once for Default apps |
 | Spotify | `Spotify.Spotify` | |
 | Discord | `Discord.Discord` | |
 | qBittorrent | `qBittorrent.qBittorrent` | |
