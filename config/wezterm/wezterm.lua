@@ -53,6 +53,7 @@ local keybinds = {
 
 local opts = {
     font = wezterm.font_with_fallback({
+        "TX-02", -- installed from assets/fonts.zip; no icons, those come from the next font
         "JetBrainsMono Nerd Font",
         "JetBrains Mono",
         "Noto Color Emoji",
@@ -85,7 +86,7 @@ if is_windows then
         pwsh:close()
     end
     opts.default_prog = { pwsh and "pwsh.exe" or "powershell.exe", "-NoLogo" }
-    opts.window_background_opacity = 0.65
+    opts.window_background_opacity = 0.70
 end
 
 return opts
