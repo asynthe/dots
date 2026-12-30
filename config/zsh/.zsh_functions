@@ -109,12 +109,10 @@ check_repo() {
   emulate -L zsh
   local -a record=(
     "dots    github,gitlab  public"    # bootstrap.sh curls it raw from gitlab
-    "flakes  github,gitlab  public"
     "notes   github,gitlab  private"
     "study   github,gitlab  private"
     "sakuhin github,gitlab  private"
     "auth    github,gitlab  private"
-    "sarten  github,gitlab  public"
   )
   local -a roots=("$HOME/git" "$HOME")
   local cache=${XDG_CACHE_HOME:-$HOME/.cache}/check_repo

@@ -7,12 +7,10 @@
 $script:CheckRepoFile = $PSCommandPath
 $script:CheckRepoRecord = @(
     'dots    github,gitlab  public'    # bootstrap.sh curls it raw from gitlab
-    'flakes  github,gitlab  public'
     'notes   github,gitlab  private'
     'study   github,gitlab  private'
     'sakuhin github,gitlab  private'
     'auth    github,gitlab  private'
-    'sarten  github,gitlab  public'
 )
 # Where the repos live: Windows keeps them in Desktop\git (see windows/README.md); on Linux
 # (pwsh there) it's ~/git like the zsh version. Work repos live in WSL and aren't in the record.
