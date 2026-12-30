@@ -18,9 +18,8 @@
 ```
 *asynthe's system flake*, 2026
 
-Clone this repository with the next commands, make sure `git-lfs` is installed to pull the wallpapers.
+Clone this repository:
 ```bash
-git lfs install
 git clone https://github.com/asynthe/dots.git
 # or https://gitlab.com/asynthe/dots.git
 ```
@@ -31,6 +30,7 @@ git clone https://github.com/asynthe/dots.git
 | --- | --- |
 | `flake.nix`, `nix/` | NixOS hosts, dendritic flake-parts: `hosts/` pick `modules/profiles/`, profiles bundle aspects (`modules/<area>/`) |
 | `config/` | dotfiles, symlinked into `~/.config` by `scripts/setup/setup.sh`; Firefox profiles for every system in `config/firefox/profiles.txt` |
+| `assets/` | shared by every system: `ascii/`, `icons/` (app icons used in place), `wallpaper/` (list with previews in its README), `img/` (README pictures); `fonts.zip` and `cursors.zip` are sets that `setup.sh` unpacks into `~/.local/share` on Linux |
 | `scripts/` | `setup/` (bootstrap.sh, setup.sh for NixOS and other Linux, sync_repos.sh), `gentoo/`, Hyprland helpers, backups |
 | `gentoo/` | Gentoo `make.conf`, used by `scripts/gentoo/gentoo.sh` (the rest is in tag `gentoo-p1-2026-10`) |
 | `secrets/` | sops-encrypted, age key from `~/git/auth` |

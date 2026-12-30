@@ -1,10 +1,10 @@
 # Desktop and taskbar shortcuts for the two terminals, both opening WezTerm:
-#   NixOS       WSL NixOS, straight into nvim   icon: windows\icons\nixos.ico (flat snowflake, #7EBAE4)
-#   PowerShell  pwsh in ~                       icon: windows\icons\pwsh.ico  (PowerShell 7, dark)
+#   NixOS       WSL NixOS, straight into nvim   icon: assets\icons\nixos.ico  (flat snowflake, #7EBAE4)
+#   PowerShell  pwsh in ~                       icon: assets\icons\pwsh.ico  (PowerShell 7, dark)
 # Creates the desktop ones if missing; taskbar pins are only updated (pin by hand once).
 # Rerun after changing an icon. nixos.ico is built from nixos.svg (Simple Icons, recoloured).
 
-$icons = Join-Path $PSScriptRoot 'icons'
+$icons = Join-Path (Split-Path -Parent $PSScriptRoot) 'assets\icons'
 $wezterm = 'C:\Program Files\WezTerm\wezterm-gui.exe'
 $shortcuts = @(
     @{ Name = 'NixOS'; Icon = "$icons\nixos.ico"

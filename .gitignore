@@ -42,3 +42,9 @@ config/emacs/transient
 
 # OpenCode private service configuration
 /config/opencode/service.json
+
+# Wallpapers: other people's art stays local, listed in assets/wallpaper/README.md.
+# To track one, add a "!" line for it.
+/assets/wallpaper/*
+!/assets/wallpaper/README.md
+!/assets/wallpaper/minimal_dark_dots.jpg

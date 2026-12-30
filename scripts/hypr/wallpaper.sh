@@ -7,7 +7,7 @@
 set -uo pipefail
 
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/current-wallpaper"
-DEFAULT="${DOTS:-$HOME/git/dots}/assets/backgrounds/minimal_dark_dots.jpg"
+DEFAULT="${DOTS:-$HOME/git/dots}/assets/wallpaper/minimal_dark_dots.jpg"
 LOCK_BG="${STATE%/*}/lock-wallpaper"
 # The picker's folder is the rotation's folder: one list of wallpapers, in one place.
 PICKER_CFG="${DOTS:-$HOME/git/dots}/scripts/hypr/hyprquickpaper/config.json"

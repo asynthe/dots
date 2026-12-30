@@ -239,7 +239,7 @@ sec_links() {
     fi
 }
 
-# ── assets: fonts and icons, kept zipped in the repo ─────────────────────────
+# ── assets: fonts and cursors, kept zipped in the repo ───────────────────────
 # A zip is extracted again only when it changed (sha256 kept in a stamp beside the files).
 # Before extracting, the zip's own top-level entries are removed from the target, so a
 # file dropped from the zip goes away too and nothing else in the target is touched.
@@ -264,8 +264,8 @@ unpack() {
 
 sec_assets() {
     echo "── assets"
-    # Icons and cursors (rose-pine-hyprcursor: HYPRCURSOR_THEME in hyprland.lua).
-    unpack "$DOTS/assets/icons.zip" "$DATA/icons"
+    # Cursor theme (rose-pine-hyprcursor: HYPRCURSOR_THEME in hyprland.lua).
+    unpack "$DOTS/assets/cursors.zip" "$DATA/icons"
     # Fonts (TX-02: terminals and the fontconfig defaults in nix/modules/desktop/fonts.nix).
     UNPACKED=0
     unpack "$DOTS/assets/fonts.zip" "$DATA/fonts/dots"
