@@ -70,6 +70,8 @@ Add a program: `winget search <name>`, `winget install --id <Id> -e`, then add t
 | Mullvad VPN | `MullvadVPN.MullvadVPN` | turn on *Local network sharing* or LAN/ssh to the server breaks |
 | TranslucentTB | `CharlesMilette.TranslucentTB` | |
 | Steam | `Valve.Steam` | |
+| Minecraft Launcher | `Mojang.MinecraftLauncher` | Java and Bedrock |
+| Prism Launcher | `PrismLauncher.PrismLauncher` | Minecraft Java with mods, separate instances |
 | PlayStation Accessories | `PlayStation.PlayStationAccessories` | |
 | MusicBee | `9P4CLT2RJ1RS` | **msstore** source, not in the community repo |
 | TIDAL | `9NNCB5BS59PH` | **msstore**; the winget `TIDALMusicAS.TIDAL` installer hash was broken (Dec 2026) |
