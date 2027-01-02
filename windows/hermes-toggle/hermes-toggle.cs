@@ -123,13 +123,26 @@ static class HermesToggle
         return r;
     }
 
-    // Size it while still hidden, so it does not show at the old size first.
+    // The window is a bit bigger than what is drawn (invisible resize borders): the window rect
+    // that makes it look like r. Works for hidden windows too.
+    static Rect Outer(IntPtr hwnd, Rect r)
+    {
+        Rect outer, seen;
+        if (!GetWindowRect(hwnd, out outer)
+            || DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out seen, Marshal.SizeOf(typeof(Rect))) != 0) return r;
+        r.Left += outer.Left - seen.Left; r.Right += outer.Right - seen.Right;
+        r.Top += outer.Top - seen.Top; r.Bottom += outer.Bottom - seen.Bottom;
+        return r;
+    }
+
+    // Final size while still hidden: if it is resized right after it shows, Hermes keeps drawing
+    // at the first size and leaves an empty strip on the right and bottom.
     static void PlaceHidden(IntPtr hwnd)
     {
         var p = new Placement();
         p.Length = Marshal.SizeOf(p);
         if (!GetWindowPlacement(hwnd, ref p)) return;
-        p.Normal = Target();
+        p.Normal = Outer(hwnd, Target());
         p.Flags = 0;
         p.ShowCmd = SW_HIDE;
         SetWindowPlacement(hwnd, ref p);
@@ -139,17 +152,13 @@ static class HermesToggle
     {
         if (full) { if (!IsZoomed(hwnd)) ShowWindow(hwnd, SW_MAXIMIZE); return; }
         if (IsZoomed(hwnd)) ShowWindow(hwnd, SW_RESTORE);
-        Rect outer, seen, t = Target();
+        Rect now, t = Target();
         // Twice: moving to a screen with another scale resizes the window.
         for (int i = 0; i < 2; i++)
         {
-            // The window is a bit bigger than what is drawn (invisible resize borders).
-            if (!GetWindowRect(hwnd, out outer)) return;
-            if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out seen, Marshal.SizeOf(typeof(Rect))) != 0) seen = outer;
-            if (seen.Left == t.Left && seen.Top == t.Top && seen.Right == t.Right && seen.Bottom == t.Bottom) return;
-            int x = t.Left - (seen.Left - outer.Left), y = t.Top - (seen.Top - outer.Top);
-            int right = t.Right + (outer.Right - seen.Right), bottom = t.Bottom + (outer.Bottom - seen.Bottom);
-            SetWindowPos(hwnd, IntPtr.Zero, x, y, right - x, bottom - y, SWP_NOZORDER | SWP_NOACTIVATE);
+            Rect o = Outer(hwnd, t);
+            if (!GetWindowRect(hwnd, out now) || now.Equals(o)) return;
+            SetWindowPos(hwnd, IntPtr.Zero, o.Left, o.Top, o.Right - o.Left, o.Bottom - o.Top, SWP_NOZORDER | SWP_NOACTIVATE);
         }
     }
 
