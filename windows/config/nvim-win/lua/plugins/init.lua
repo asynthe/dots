@@ -22,6 +22,7 @@ return {
         "ruff",
         "marksman",
         "clangd",
+        "tinymist",
       },
     },
   },
@@ -32,7 +33,7 @@ return {
       ensure_installed = {
         "vim", "vimdoc", "lua", "query",
         "markdown", "markdown_inline", "html", "yaml", "toml", "json",
-        "python", "c", "bash", "powershell", "nix",
+        "python", "c", "bash", "powershell", "nix", "typst",
       },
     },
   },

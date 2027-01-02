@@ -29,6 +29,9 @@ Notes are the `Desktop\git\notes` repo (obsidian.nvim workspace, Obsidian app ca
 | `<leader>nx` | toggle checkbox |
 | `<leader>ng` | commit and push the notes repo |
 
+Typst books: tinymist checks them, and `<leader>np` saves the clipboard image into the
+book's `assets/` and inserts it (`lua/typst.lua`).
+
 Images: snacks.nvim draws them with the kitty protocol, so run nvim in WezTerm.
 WezTerm can't place images inside the text, so they open in a float at the cursor.
 Needs ImageMagick (`magick`) for anything that isn't PNG.
