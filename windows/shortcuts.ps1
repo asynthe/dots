@@ -4,6 +4,7 @@
 #   Notes       sakuhin's 0000_notes in nvim + sioyek (dev.ps1)   icon: assets\icons\notes.ico
 # Creates the desktop ones if missing; taskbar pins are only updated (pin by hand once).
 # Rerun after changing an icon. nixos.ico is built from nixos.svg (Simple Icons, recoloured).
+# notes.ico is notes.png (32px, Win95 style) scaled up with magick -sample.
 # One only: .\shortcuts.ps1 -Name PowerShell
 param([string[]]$Name = @('NixOS', 'PowerShell', 'Notes'))
 
