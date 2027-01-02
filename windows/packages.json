@@ -29,6 +29,7 @@
         { "PackageIdentifier": "Valve.Steam" },
         { "PackageIdentifier": "Mojang.MinecraftLauncher" },
         { "PackageIdentifier": "PrismLauncher.PrismLauncher" },
+        { "PackageIdentifier": "mpv-player.mpv" },
         { "PackageIdentifier": "Spotify.Spotify" },
         { "PackageIdentifier": "Discord.Discord" },
         { "PackageIdentifier": "qBittorrent.qBittorrent" },
