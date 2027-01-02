@@ -35,6 +35,8 @@
         { "PackageIdentifier": "RARLab.WinRAR" },
         { "PackageIdentifier": "Giorgiotani.Peazip" },
         { "PackageIdentifier": "AntibodySoftware.WizTree" },
+        { "PackageIdentifier": "ahrm.sioyek" },
+        { "PackageIdentifier": "Typst.Typst" },
         { "PackageIdentifier": "Microsoft.PowerToys" },
         { "PackageIdentifier": "RamenSoftware.Windhawk" },
         { "PackageIdentifier": "Lenovo.SystemUpdate" },

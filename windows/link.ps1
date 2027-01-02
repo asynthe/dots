@@ -20,6 +20,10 @@ $links = @(
        Target = Join-Path $dots 'windows\config\nvim-win' }
     @{ Link = Join-Path $Documents 'PowerShell\Microsoft.PowerShell_profile.ps1'
        Target = Join-Path $dots 'config\powershell\Microsoft.PowerShell_profile.ps1' }
+    @{ Link = Join-Path $env:APPDATA 'sioyek\keys_user.config'
+       Target = Join-Path $dots 'config\sioyek\keys_user.config' }
+    @{ Link = Join-Path $env:APPDATA 'sioyek\prefs_user.config'
+       Target = Join-Path $dots 'windows\config\sioyek\prefs_user.config' }
     # PowerToys Keyboard Manager: Caps -> Ctrl, Copilot key -> Hermes (quit PowerToys first).
     @{ Link = Join-Path $env:LOCALAPPDATA 'Microsoft\PowerToys\Keyboard Manager\default.json'
        Target = Join-Path $dots 'windows\powertoys\keyboard.json' }

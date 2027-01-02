@@ -30,12 +30,13 @@ may change how the NixOS side behaves.
 | `tweaks.md` | plain-language notes: NixOS icon, square corners, Caps Lock = Ctrl, Copilot key = Hermes |
 | `powertoys/keyboard.json` | PowerToys Keyboard Manager map: Caps Lock -> Ctrl, Copilot key -> Hermes |
 | `hermes-toggle/` | Copilot key helper (show/minimize Hermes) and Hermes at login; `build.ps1` compiles and registers it |
-| `link.ps1` | symlinks dots configs into place (wezterm, nvim-win, PowerShell profile, PowerToys Keyboard Manager) |
+| `link.ps1` | symlinks dots configs into place (wezterm, nvim-win, sioyek, PowerShell profile, PowerToys Keyboard Manager) |
 | `firefox.ps1` | Firefox profiles from `config\firefox\profiles.txt` (shared with Linux), their user.js, desktop shortcuts with hotkeys, arkenfox + policies in the install folder |
 | `lockscreen-black.ps1` | (admin) forces a black lock screen machine-wide, boot screen included |
+| `sioyek.ps1` | registers Sioyek as a PDF app and opens Settings to make it the default |
 | `shortcuts.ps1` | NixOS + PowerShell desktop/taskbar shortcuts (WezTerm) with the icons below |
 | `bin/` | small `.cmd` launchers (`pass-nvim.cmd`) |
-| `config/` | Windows-only configs (`nvim-win`) |
+| `config/` | Windows-only configs (`nvim-win`, `sioyek`) |
 | `../assets/icons/` | shared with the other systems: `nixos.ico` flat snowflake in NixOS light blue `#7EBAE4` (from `nixos.svg`, Simple Icons), `pwsh.ico` the PowerShell 7 dark icon |
 
 ## Programs (winget)
@@ -81,6 +82,8 @@ Add a program: `winget search <name>`, `winget install --id <Id> -e`, then add t
 | WinRAR | `RARLab.WinRAR` | license `rarreg.key` |
 | PeaZip | `Giorgiotani.Peazip` | |
 | WizTree | `AntibodySoftware.WizTree` | disk usage |
+| Sioyek | `ahrm.sioyek` | default PDF viewer (`sioyek.ps1`); keys shared with Linux in `config\sioyek`, prefs in `windows\config\sioyek` |
+| Typst | `Typst.Typst` | live preview: `typst watch book.typ --open sioyek` |
 | PowerToys | `Microsoft.PowerToys` | Keyboard Manager: Caps Lock -> Ctrl, Copilot key -> Hermes (see `tweaks.md`) |
 | Lenovo System Update | `Lenovo.SystemUpdate` | drivers + BIOS for this exact P1 (21KV); Intel Arc driver was May 2026 when display-power crashes (0x19C) showed up |
 | Windhawk | `RamenSoftware.Windhawk` | mod "Disable rounded corners in Windows 11" (square window corners) |
