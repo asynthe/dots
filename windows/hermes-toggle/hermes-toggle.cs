@@ -153,6 +153,25 @@ static class HermesToggle
         }
     }
 
+    // Unassigned key: Windows only lets us take the foreground right after input.
+    static void Nudge()
+    {
+        keybd_event(0xFF, 0, 0, UIntPtr.Zero);
+        keybd_event(0xFF, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+    }
+
+    // Hermes sometimes shows up without focus: the next key press would then not hide it.
+    static void Focus(IntPtr hwnd)
+    {
+        for (int i = 0; i < 10 && GetForegroundWindow() != hwnd; i++)
+        {
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return;    // hidden again meanwhile
+            Nudge();
+            SetForegroundWindow(hwnd);
+            Thread.Sleep(30);
+        }
+    }
+
     // Hermes shows its own window (it must, or the window ignores input); then size it.
     static void StartAndPlace(bool full)
     {
@@ -163,7 +182,7 @@ static class HermesToggle
         while (total.ElapsedMilliseconds < 60000)
         {
             hwnd = FindHermes();
-            if (hwnd != IntPtr.Zero && !IsIconic(hwnd)) { Place(hwnd, full); return; }
+            if (hwnd != IntPtr.Zero && !IsIconic(hwnd)) { Place(hwnd, full); Focus(hwnd); return; }
             Thread.Sleep(15);
         }
     }
@@ -204,7 +223,7 @@ static class HermesToggle
         if (found == IntPtr.Zero) { StartAndPlace(full); return; }
         if (IsIconic(found)) ShowWindow(found, SW_RESTORE);
         Place(found, full);
-        SetForegroundWindow(found);
+        Focus(found);
     }
 
     [STAThread]
@@ -222,9 +241,7 @@ static class HermesToggle
         using (new Mutex(true, @"Local\dots-hermes-toggle", out first))
         {
             if (!first) { again.Set(); return; }
-            // Unassigned key: lets us take the foreground, and stops the Win release opening Start.
-            keybd_event(0xFF, 0, 0, UIntPtr.Zero);
-            keybd_event(0xFF, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+            Nudge();    // also stops the Win release opening Start
             Toggle(full);
             var total = Stopwatch.StartNew();
             while (total.ElapsedMilliseconds < 15000)
