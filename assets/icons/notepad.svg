@@ -13,7 +13,7 @@
 <filter id="blur2" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3.5"/></filter>
 <clipPath id="pc"><rect x="28" y="36" width="176" height="196" rx="8"/></clipPath>
 </defs>
-<g transform="rotate(-4 120 130)">
+<g transform="translate(3 0)">
 <rect x="26" y="42" width="192" height="204" rx="12" fill="#000" opacity=".42" filter="url(#blur)"/>
 <rect x="22" y="34" width="192" height="206" rx="12" fill="url(#cover)" stroke="#083a72" stroke-width="2"/>
 <rect x="24.5" y="36.5" width="187" height="201" rx="10" fill="none" stroke="#bfe4ff" stroke-opacity=".6" stroke-width="1.6"/>

@@ -1,11 +1,10 @@
 # Desktop and taskbar shortcuts, all opening WezTerm:
 #   NixOS       WSL NixOS, straight into nvim   icon: assets\icons\nixos.ico  (flat snowflake, #7EBAE4)
 #   PowerShell  pwsh in ~                       icon: assets\icons\pwsh.ico  (PowerShell 7, dark)
-#   Notes       sakuhin's 0000_notes in nvim + sioyek (dev.ps1)   icon: assets\icons\notepad7.ico
+#   Notes       sakuhin's 0000_notes in nvim + sioyek (dev.ps1)   icon: assets\icons\notepad.ico
 # Creates the desktop ones if missing; taskbar pins are only updated (pin by hand once).
 # Rerun after changing an icon. nixos.ico is built from nixos.svg (Simple Icons, recoloured).
-# notepad7.ico is notepad7.svg rendered with typst (magick drops the gradients); notepad95.ico is
-# the Win95 version, notepad95.png (32px) scaled up with magick -sample.
+# notepad.ico is notepad.svg rendered with typst (magick drops the gradients).
 # One only: .\shortcuts.ps1 -Name PowerShell
 param([string[]]$Name = @('NixOS', 'PowerShell', 'Notes'))
 
@@ -18,7 +17,7 @@ $shortcuts = @(
     @{ Name = 'PowerShell'; Icon = "$icons\pwsh.ico"
        Args = "start --cwd $HOME"
        AppId = 'org.wezfurlong.wezterm' } # WezTerm's own ID, so its windows group under this pin
-    @{ Name = 'Notes'; Icon = "$icons\notepad7.ico"
+    @{ Name = 'Notes'; Icon = "$icons\notepad.ico"
        Args = "start --cwd `"$sakuhin`" -- pwsh -NoLogo -NoProfile -File `"$sakuhin\dev.ps1`" -Edit 0000_notes" }
 ) | Where-Object { $_.Name -in $Name }
 $places = @(
