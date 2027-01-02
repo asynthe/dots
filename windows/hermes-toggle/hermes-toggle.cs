@@ -1,5 +1,6 @@
 // Copilot key -> Hermes Desktop, started by PowerToys Keyboard Manager.
-//   not running, or no window (tray) -> start Hermes.exe (single instance: shows its window)
+//   hidden in the tray -> click its tray icon (fast)
+//   not running, or the tray did not answer -> start Hermes.exe (single instance: shows its window)
 //   window in the background / minimized -> bring it forward
 //   window in front -> minimize it (Hermes keeps running, so work in progress survives)
 // Each time it is shown it gets about 95% of the screen the mouse is on, same gap on all sides.
@@ -40,6 +41,9 @@ static class HermesToggle
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint flags);
     [DllImport("user32.dll")] static extern bool GetWindowPlacement(IntPtr hwnd, ref Placement p);
     [DllImport("user32.dll")] static extern bool SetWindowPlacement(IntPtr hwnd, ref Placement p);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(uint pid);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out Rect r, int size);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
@@ -181,18 +185,47 @@ static class HermesToggle
         }
     }
 
+    // Send Hermes the message Windows sends for a click on its tray icon. Much faster than starting
+    // a second Hermes.exe just to wake the first. Electron internals: if they change, this returns
+    // false and we start Hermes.exe instead.
+    static bool ClickTray(IntPtr hermes)
+    {
+        const uint TRAY_MESSAGE = 0x8001;    // WM_APP + 1
+        const int WM_LBUTTONDOWN = 0x201, FIRST_ICON = 3, LAST_ICON = 10;    // new id each time the tray is turned on
+        uint pid, owner;
+        GetWindowThreadProcessId(hermes, out pid);
+        IntPtr host = IntPtr.Zero;
+        do
+        {
+            host = FindWindowEx(IntPtr.Zero, host, "Electron_NotifyIconHostWindow", null);
+            if (host == IntPtr.Zero) return false;
+            GetWindowThreadProcessId(host, out owner);
+        } while (owner != pid);
+
+        AllowSetForegroundWindow(pid);
+        for (int id = FIRST_ICON; id <= LAST_ICON; id++)
+            PostMessage(host, TRAY_MESSAGE, (IntPtr)id, (IntPtr)WM_LBUTTONDOWN);
+        var wait = Stopwatch.StartNew();
+        while (wait.ElapsedMilliseconds < 400)
+        {
+            if (IsWindowVisible(hermes)) return true;
+            Thread.Sleep(5);
+        }
+        return false;
+    }
+
     // Hermes shows its own window (it must, or the window ignores input); then size it.
     static void StartAndPlace(bool full)
     {
         IntPtr hwnd = FindHermes(true);
         if (hwnd != IntPtr.Zero && !full) PlaceHidden(hwnd);
-        StartHermes();
+        if (hwnd == IntPtr.Zero || !ClickTray(hwnd)) StartHermes();
         var total = Stopwatch.StartNew();
         while (total.ElapsedMilliseconds < 60000)
         {
             hwnd = FindHermes();
             if (hwnd != IntPtr.Zero && !IsIconic(hwnd)) { Place(hwnd, full); Focus(hwnd); return; }
-            Thread.Sleep(15);
+            Thread.Sleep(5);
         }
     }
 
