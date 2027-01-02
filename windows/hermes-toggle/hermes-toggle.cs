@@ -2,7 +2,7 @@
 //   not running, or no window (tray) -> start Hermes.exe (single instance: shows its window)
 //   window in the background / minimized -> bring it forward
 //   window in front -> minimize it (Hermes keeps running, so work in progress survives)
-// Each time it is shown it gets about 90% of the screen the mouse is on, same gap on all sides.
+// Each time it is shown it gets about 95% of the screen the mouse is on, same gap on all sides.
 // With --full (desktop, Start and taskbar shortcuts): show it maximized instead, never minimize.
 // With --startup (login, HKCU Run key): start Hermes and minimize its window once, so the slow
 // first load is over before the key is pressed. Pressing the key meanwhile cancels the minimize.
@@ -51,7 +51,7 @@ static class HermesToggle
     struct MonitorInfo { public int Size; public Rect Monitor, Work; public uint Flags; }
     struct Placement { public int Length, Flags, ShowCmd; public Point Min, Max; public Rect Normal; }
 
-    const double Gap = 0.05;    // on every side, as a share of the work area's shorter side
+    const double Gap = 0.025;    // on every side, as a share of the work area's shorter side
     const uint SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10;
     const int SW_HIDE = 0, SW_MAXIMIZE = 3, DWMWA_EXTENDED_FRAME_BOUNDS = 9;
 

@@ -49,7 +49,7 @@ The Copilot key opens Hermes Desktop (same as on NixOS, where it was F13).
 - The Copilot key is really Win + Shift + F23. PowerToys Keyboard Manager catches
   that shortcut and runs `hermes-toggle.exe`: it brings Hermes forward, or
   minimizes it if it is already in front. Same key map file as Caps Lock.
-- The key opens it at about 90% of the screen, same gap on all sides (`Gap` in
+- The key opens it at about 95% of the screen, same gap on all sides (`Gap` in
   `hermes-toggle.cs`).
   The desktop, Start and taskbar shortcuts open it maximized (`--full`); `build.ps1`
   sets them up, so run it again if Hermes recreates them.
